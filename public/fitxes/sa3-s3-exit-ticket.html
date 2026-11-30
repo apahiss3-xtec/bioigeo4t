@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="ca">
-<head>
+<html lang="ca"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Exit Ticket · SA3 · Sessió 3 · Del gen a la proteïna</title>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,900;1,400;1,700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,900;1,400;1,700&amp;family=Crimson+Pro:ital,wght@0,400;0,600;1,400&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 :root{
   --purple:#2A6F7F; --purple-ink:#1c4a55; --purple-light:#9ccad2; --purple-tint:#eaf4f6;
@@ -162,10 +161,19 @@ span[contenteditable]{display:inline-block;}
 </div>
 
 <div class="page-wrap" id="doc">
-  <div class="content">
+  
 
     <!-- ════ TIQUET MESTRE (l'editable) ════ -->
-    <div class="exit-frame deletable" id="ticket-master">
+    <!-- #ticket-master -->
+
+    <!-- ════ LÍNIA DE RETALL ════ -->
+    
+
+    <!-- ════ CÒPIA (es genera sola, idèntica al mestre) ════ -->
+    
+
+  <!-- .content -->
+<div class="exit-frame deletable" id="ticket-master">
       <div class="del-btn" onclick="deleteEl(this)">✕</div>
 
       <div class="eh-stub">
@@ -218,21 +226,12 @@ span[contenteditable]{display:inline-block;}
           <div class="q-hint" contenteditable="true">Pista: segueix el camí sencer: lletra → codó → aminoàcid → proteïna → glòbul vermell → persona.</div>
           <div class="wline" contenteditable="true"></div>
           <div class="wline" contenteditable="true"></div>
-          <div class="wline" contenteditable="true"></div>
+          <div class="wline" contenteditable="true"><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div><div><br></div></div>
         </div>
 
         </div><!-- .exit-body -->
       </div><!-- .eh-main -->
-    </div><!-- #ticket-master -->
-
-    <!-- ════ LÍNIA DE RETALL ════ -->
-    <div class="cut-line"><span>✂ retalla per aquí — un tiquet per a cada alumne</span></div>
-
-    <!-- ════ CÒPIA (es genera sola, idèntica al mestre) ════ -->
-    <div class="exit-frame" id="ticket-copy" aria-hidden="true"></div>
-
-  </div><!-- .content -->
-</div><!-- .page-wrap -->
+    </div><div class="cut-line"><span>✂ retalla per aquí — un tiquet per a cada alumne</span></div><div class="exit-frame" id="ticket-copy" aria-hidden="true"></div></div><!-- .page-wrap -->
 
 <div id="sheets"></div>
 
@@ -483,5 +482,6 @@ async function desaFitxa(){rebuildDocFromFlow();
   const _sh=clone.querySelector('#sheets'); if(_sh) _sh.innerHTML='';clone.querySelectorAll('#fitxa-toast').forEach(n=>n.remove());const cp=clone.querySelector('#ticket-copy');if(cp)cp.innerHTML='';const html='<!DOCTYPE html>\n'+clone.outerHTML;const fname=(location.pathname.split('/').pop()||'exit_ticket.html');if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:fname,types:[{description:'Pàgina HTML',accept:{'text/html':['.html']}}]});const w=await h.createWritable();await w.write(html);await w.close();_fitxaToast('✓ Canvis desats al fitxer');return;}catch(e){if(e.name==='AbortError')return;}}const blob=new Blob([html],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);_fitxaToast('✓ Fitxa descarregada (reemplaça l\'original)');}
 document.addEventListener('keydown',e=>{if(e.key==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();desaFitxa();}});
 </script>
-</body>
-</html>
+
+
+</body></html>
