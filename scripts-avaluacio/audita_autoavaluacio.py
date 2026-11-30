@@ -5,6 +5,10 @@ L'autoavaluació pre-examen (web/src/data/saN/avaluacio.js: blocs `escrita`,
 SA2 té prova pròpia («Ostres de tres jocs», S4); SA3-SA7 es preparen amb el
 bloc corresponent de la prova final del curs («El llac sota el gel», S29).
 SA1 no té prova (`teProva: false`) i no s'audita.
+SA3 també es contrasta amb l'exercici avaluatiu de la S4 (HTML B/C, solucionari
+i els .mjs de _exercici). Els blocs `extres` (tests i escrites després del
+test) s'auditen igual; una escrita amb `preparaProducte: true` (preparació del
+debat/assaig) pot fer servir els termes d'ENIGMA, però no copiar la prova.
 
 Comprovacions:
   1. Cap seqüència de >= 8 paraules seguides coincident entre qualsevol text
@@ -45,6 +49,13 @@ PROVES = {
             'SA2-cellula/S4-tancament-repas/solucionari_prova_sa2.docx'],
     **{f'sa{n}': FINAL for n in range(3, 8)},
 }
+# Exercici avaluatiu de la SA3 (S4): tampoc no es pot copiar a l'autoavaluació.
+PROVES['sa3'] = FINAL + [
+    'SA3-codi-de-la-vida/S4-debat-crispr/exercici_avaluatiu_sa3_*.html',
+    'SA3-codi-de-la-vida/S4-debat-crispr/solucionari_exercici_sa3.html',
+    'SA3-codi-de-la-vida/S4-debat-crispr/_exercici/exercici_contingut.mjs',
+    'SA3-codi-de-la-vida/S4-debat-crispr/_exercici/solucionari_contingut.mjs',
+]
 
 NGRAM = 8
 
@@ -60,6 +71,9 @@ CAS = {
             'neoplàsia', 'hemolimfa', '200 000', '200.000'],
     **{f'sa{n}': LLAC for n in range(3, 8)},
 }
+CAS['sa3'] = LLAC + ['aina', 'joan', 'avi', 'hbb', 'brf', 'braf', 'talassèmia',
+                     'melanoma', 'transfusió', 'codó 39', 'codó 600', '146',
+                     "embrió d'una sola cèl·lula"]
 
 # Casos que l'ESCRITA tampoc no pot fer servir: el del test de la mateixa SA,
 # l'enigma i els casos de les sessions (sN.js).
@@ -91,6 +105,7 @@ BIOLOGIA GEOLOGIA Catalunya Sol Terra Ma Lamarck Darwin Punnett Mendel Nom Grup
 Data Control Negatiu Positiu Mitosi Meiosi Objectiu Generació Pista Clica
 Imprimir PDF Ctrl Espai Desfer Llicència CC BY-NC-SA Albert Pahissa Jordi
 Domènech Adaptat Ordre Reconeixement NoComercial CompartirIgual
+Met Ser Trp Gln Asp Leu Thr Arg Gly Val Phe Ala Lys Cys Glu His Ile Pro Tyr Asn
 '''.split())
 
 
@@ -150,6 +165,7 @@ def avaluacio(sa):
           "const pos=q=>u.permutacioEstable(q.id+'|'+(q.text??''),q.options.length).indexOf(q.correct);"
           "for(const q of (o.test?.questions??[]))q._shown=pos(q);"
           "for(const q of (o.c?.preguntes??[]))q._shown=pos(q);"
+          "for(const b of (o.extres??[]))for(const q of (b.test?.questions??[]))q._shown=pos(q);"
           "process.stdout.write(JSON.stringify(o))})" % (f, u))
     r = subprocess.run(['node', '-e', js], capture_output=True, text=True,
                        encoding='utf-8', cwd=WEB)
@@ -300,7 +316,15 @@ def audita(sa):
     fitxers, prova = textos_prova(sa)
     a = avaluacio(sa)
     esc, tst = textos_escrita(a), textos_test(a)
-    auto = esc + tst
+    # Blocs extres (després del test): escrites i tests propis.
+    esc_prod = []  # escrites que preparen el producte final (poden dir CRISPR, etc.)
+    for b in a.get('extres', []):
+        if b.get('tipus') == 'test':
+            tst += [(f"{b['id']}.{l}", x) for l, x in textos_test({'test': b['test']})]
+        else:
+            tx = [(f"{b['id']}.{l}", x) for l, x in textos_escrita({'escrita': b['escrita']})]
+            (esc_prod if b.get('preparaProducte') else esc).extend(tx)
+    auto = esc + esc_prod + tst
     print(f"\n=== {sa.upper()} ===")
     if not fitxers:
         errors.append("no s'ha trobat la prova de referència")
@@ -339,15 +363,23 @@ def audita(sa):
         comuns = ngrams(norm(txt)) & ng_test
         if comuns:
             errors.append(f"{etiq}: {len(comuns)} seqüència/es de {NGRAM} paraules del test, p. ex. «{sorted(comuns)[0]}»")
+    for etiq, txt in esc_prod:
+        comuns = ngrams(norm(txt)) & ng_test
+        if comuns:
+            errors.append(f"{etiq}: {len(comuns)} seqüència/es de {NGRAM} paraules del test, p. ex. «{sorted(comuns)[0]}»")
     for marca, on in busca_marques(ENIGMA.get(sa, []), esc):
         errors.append(f"l'escrita fa servir el cas del test o de les sessions «{marca}» a {', '.join(on[:4])}")
 
     # 4 · posicions i longituds
     comprova_opcions('test', (a.get('test') or {}).get('questions', []), errors, avisos)
+    for b in a.get('extres', []):
+        if b.get('tipus') == 'test':
+            comprova_opcions(b['id'], b['test'].get('questions', []), errors, avisos)
     comprova_opcions('c.preguntes', (a.get('c') or {}).get('preguntes', []), errors, avisos)
 
     # 5 · sources
-    for q in (a.get('escrita') or {}).get('questions', []):
+    escrites = [a.get('escrita') or {}] + [b['escrita'] for b in a.get('extres', []) if b.get('tipus') != 'test']
+    for q in (x for e in escrites for x in e.get('questions', [])):
         if not q.get('source', '').startswith('Entrena el bloc'):
             errors.append(f"escrita.{q['id']}.source no diu «Entrena el bloc …»: «{q.get('source')}»")
 

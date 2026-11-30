@@ -122,6 +122,57 @@ function imageCard (res, accent, session) {
   </figure>`
 }
 
+// Enumeracions «(1) … (2) …» → llista vertical, com fa T.jsx al web (anti-dislèxia).
+// Mateixes regles que splitEnum de src/translate/T.jsx (no es pot importar: és JSX).
+const enumMark = (n) => new RegExp(`(?:==)?\\(${n}\\)(?:==)?[ \\t]*`, 'g')
+const SENT_BREAK = /[.!?»]\s+(?=[A-ZÀ-ÚÇ«¿¡])/
+function netejaItem (s) {
+  let prev
+  do {
+    prev = s
+    s = s.replace(/\s+$/, '').replace(/[,;]$/, '').replace(/\s(?:i|y|and)$/, '')
+  } while (s !== prev)
+  return s
+}
+function splitEnum (text) {
+  if (!text.includes('(1)') || !text.includes('(2)')) return null
+  const marks = []
+  let from = 0
+  for (let n = 1; n < 20; n++) {
+    const re = enumMark(n)
+    re.lastIndex = from
+    const m = re.exec(text)
+    if (!m) break
+    if (n === 1) {
+      const before = text.slice(0, m.index)
+      if (before.trim() && !/[:.;?!»]\s*$/.test(before)) return null
+    }
+    marks.push({ start: m.index, end: m.index + m[0].length })
+    from = m.index + m[0].length
+  }
+  if (marks.length < 2) return null
+  const intro = text.slice(0, marks[0].start).trim()
+  const items = marks.map((mk, i) =>
+    netejaItem(text.slice(mk.end, i + 1 < marks.length ? marks[i + 1].start : text.length)))
+  let outro = ''
+  if (!items.slice(0, -1).some((it) => SENT_BREAK.test(it))) {
+    const last = items[items.length - 1]
+    const m = last.match(SENT_BREAK)
+    if (m) {
+      const cut = m.index + 1
+      items[items.length - 1] = last.slice(0, cut).trim()
+      outro = last.slice(cut).trim()
+    }
+  }
+  if (items.some((it) => !it)) return null
+  return { intro, items, outro }
+}
+function textHtml (text, accent) {
+  const e = splitEnum(text || '')
+  if (!e) return `<p>${renderHighlighted(text, accent)}</p>`
+  return `${e.intro ? `<p>${renderHighlighted(e.intro, accent)}</p>` : ''}<ol class="enum">${e.items.map((it) => `<li>${renderHighlighted(it, accent)}</li>`).join('')}</ol>${e.outro ? `<p>${renderHighlighted(e.outro, accent)}</p>` : ''}`
+}
+
 function textCard (tp, accent, session) {
   const meta = TYPE_META[tp.type] || TYPE_META.concept
   const borderColor = meta.border(accent)
@@ -142,7 +193,7 @@ function textCard (tp, accent, session) {
   return `<div class="card text-card${dashed}" style="border-left-color:${borderColor}">
     ${chip}
     <h3>${renderHighlighted(tp.heading, accent)}</h3>
-    <p>${renderHighlighted(tp.text, accent)}</p>
+    ${textHtml(tp.text, accent)}
     ${formula}
     ${inlineImg}
     ${wideRef}
@@ -243,6 +294,8 @@ function buildHtml (session) {
   .flow { column-count: 2; column-gap: 6mm; }
 
   .apartat-first { break-inside: avoid-column; }
+  ol.enum { margin: 2px 0 4px 0; padding-left: 16px; font-size: 9.5px; }
+  ol.enum li { margin: 1px 0; }
   .apartat-chip {
     break-after: avoid-column;
     break-inside: avoid-column;
@@ -398,6 +451,8 @@ async function main () {
       continue
     }
     const html = buildHtml(session)
+    // Depuració: TEORIA_HTML=carpeta desa també l'HTML (per revisar-lo sense visor de PDF)
+    if (process.env.TEORIA_HTML) fs.writeFileSync(path.join(process.env.TEORIA_HTML, `${saId}-${id}-teoria.html`), html)
     await page.setContent(html, { waitUntil: 'networkidle' })
     await page.evaluate(() => Promise.all(
       Array.from(document.images).map(img => img.decode().catch(() => {}))

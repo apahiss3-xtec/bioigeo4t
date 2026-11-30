@@ -50,6 +50,8 @@ export default function SAAvaluacioPage() {
   const [reflections, setReflections] = useState({ q1: '', q2: '', q3: '' })
   const [written, setWritten] = useState([])
   const [testResults, setTestResults] = useState([])
+  // Blocs extres d'una SA (avaluacio.extres): cada un guarda el seu resultat.
+  const [extraRes, setExtraRes] = useState({})
   const pdfRef = useRef(null)
 
   // Nota d'un tiquet NOMÉS si està marcat com a fet i té nota triada.
@@ -83,6 +85,12 @@ export default function SAAvaluacioPage() {
 
   const checklist = sa.avaluacio?.checklist || []
   const escrita = sa.avaluacio?.escrita || null
+  // Blocs extres (SA3: test de fonts fiables i preparació del debat i l'assaig).
+  // Forma: [{ id, tipus: 'escrita'|'test', titol, intro, escrita|test }].
+  // Van després del test i abans de la reflexió; la numeració és correlativa.
+  const extres = sa.avaluacio?.extres || []
+  let numSeccio = 2
+  const nSeccio = () => ++numSeccio
   const knowCount = checklist.filter((c) => know[c.id]).length
   const weak = checklist.filter((c) => know[c.id] === 'no')
 
@@ -339,7 +347,7 @@ export default function SAAvaluacioPage() {
       {/* 3 · Assaig de prova escrita / Pràctica escrita si la SA no té prova (paper i boli) */}
       {escrita && (
         <section className="card p-6 mb-6">
-          <p className="kicker mb-1">3 · {tAuto(sa, 'escritaTitle')}</p>
+          <p className="kicker mb-1">{nSeccio()} · {tAuto(sa, 'escritaTitle')}</p>
           <p className="text-sm text-[var(--muted)] mb-4">
             Marcar la casella bona no és el mateix que saber respondre. Aquí
             hauràs d'escriure la resposta sencera a mà i comparar-la després
@@ -352,15 +360,31 @@ export default function SAAvaluacioPage() {
       {/* 4 · Test de transferència (cas nou) */}
       {sa.avaluacio?.test && (
         <section className="card p-6 mb-6">
-          <p className="kicker mb-1">4 · {t('auto.testTitle')}</p>
-          <p className="text-sm text-[var(--muted)] mb-4">{t('auto.testIntro')}</p>
+          <p className="kicker mb-1">{nSeccio()} · {tAuto(sa, 'testTitle')}</p>
+          <p className="text-sm text-[var(--muted)] mb-4"><T>{tAuto(sa, 'testIntro')}</T></p>
           <TransferTest test={sa.avaluacio.test} onChange={setTestResults} />
         </section>
       )}
 
+      {extres.map((b) => (
+        <section key={b.id} className="card p-6 mb-6">
+          <p className="kicker mb-1">{nSeccio()} · {b.titol}</p>
+          {b.intro && <p className="text-sm text-[var(--muted)] mb-4"><T>{b.intro}</T></p>}
+          {b.tipus === 'test' ? (
+            <TransferTest test={b.test} onChange={(v) => setExtraRes((r) => ({ ...r, [b.id]: v }))} />
+          ) : (
+            <WrittenPractice
+              escrita={b.escrita}
+              onChange={(v) => setExtraRes((r) => ({ ...r, [b.id]: v }))}
+              ambProva={ambProva(sa)}
+            />
+          )}
+        </section>
+      ))}
+
       {/* 5 · Reflexió */}
       <section className="card p-6 mb-6">
-        <p className="kicker mb-4">5 · {t('auto.reflectionTitle')}</p>
+        <p className="kicker mb-4">{nSeccio()} · {t('auto.reflectionTitle')}</p>
         <div className="space-y-5">
           {['q1', 'q2', 'q3'].map((q, i) => (
             <label key={q} className="block">
@@ -457,77 +481,12 @@ export default function SAAvaluacioPage() {
             </div>
           ))}
 
-          {escrita && (
-            <div>
-              {escrita.questions.map((q, i) => {
-                const mine = written.find((w) => w.id === q.id)
-                const self = SELF_LABELS.find((l) => l.id === mine?.self)
-                const fets = mine?.must.filter((m) => m.done).length ?? 0
-                const card = (
-                  <div key={q.id} style={pdfCard} className="pdf-block">
-                    <p style={{ fontWeight: 700, margin: '0 0 2px' }}>
-                      {i + 1}. {q.text}
-                    </p>
-                    <p style={pdfMeta}>
-                      {[q.oa, q.source]
-                        .filter(Boolean)
-                        .join(' · ')}
-                      {' · '}
-                      <strong>{self ? self.label : 'sense valorar'}</strong>
-                      {q.must?.length ? ` · ${fets}/${q.must.length} elements` : ''}
-                    </p>
-                    <p style={{ margin: '4px 0 0' }}>
-                      <strong>AS · </strong>
-                      {q.model.as}
-                    </p>
-                    <p style={{ margin: '4px 0 0' }}>
-                      <strong>AE · </strong>
-                      {q.model.ae}
-                    </p>
-                    {q.must?.length > 0 && (
-                      <p style={{ ...pdfMeta, marginTop: 4 }}>
-                        Hi ha de sortir: {q.must.join(' · ')}
-                      </p>
-                    )}
-                  </div>
-                )
-                // El títol va dins del mateix bloc que la 1a pregunta: si no,
-                // 'avoid-all' el deixava sol al peu de la pàgina anterior.
-                return i === 0 ? (
-                  <div key={q.id} className="pdf-block">
-                    <h2 style={pdfH2}>{tAuto(sa, 'escritaTitle')}</h2>
-                    {card}
-                  </div>
-                ) : (
-                  card
-                )
-              })}
-            </div>
-          )}
-
-          {testResults.length > 0 && (
-            <div className="pdf-block">
-              <h2 style={pdfH2}>{t('auto.testTitle')}</h2>
-              <table style={pdfTable}>
-                <tbody>
-                  {testResults.map((r, i) => (
-                    <tr key={r.id}>
-                      <td style={pdfTd}>
-                        <strong>{i + 1}.</strong> {r.text}
-                        <br />
-                        <span style={pdfMeta}>
-                          La teva: {r.chosen || '—'}
-                          {!r.ok && r.chosen ? ` · Correcta: ${r.correct}` : ''}
-                        </span>
-                      </td>
-                      <td style={{ ...pdfTd, width: 34, fontWeight: 700, textAlign: 'center' }}>
-                        {r.chosen ? (r.ok ? '✓' : '✗') : '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {escrita && pdfEscrita(escrita, written, tAuto(sa, 'escritaTitle'))}
+          {pdfTest(testResults, tAuto(sa, 'testTitle'))}
+          {extres.map((b) =>
+            b.tipus === 'test'
+              ? <div key={b.id}>{pdfTest(extraRes[b.id] || [], b.titol)}</div>
+              : <div key={b.id}>{pdfEscrita(b.escrita, extraRes[b.id] || [], b.titol)}</div>
           )}
 
           <h2 style={pdfH2}>{t('auto.reflectionTitle')}</h2>
@@ -566,3 +525,79 @@ const pdfTd = { borderBottom: '1px solid #eae6f6', padding: '4px 6px', verticalA
 const pdfFoot = { marginTop: 10, paddingTop: 6, borderTop: '1px solid #eae6f6', color: '#666', fontSize: '11px' }
 const pdfCard = { border: '1px solid #eae6f6', borderRadius: 6, padding: '6px 8px', marginBottom: 8 }
 const pdfMeta = { color: '#666', fontSize: '11px', margin: 0 }
+
+// Bloc d'escrita del PDF: preguntes, autovaloració i models AS/AE.
+// El títol va dins del mateix bloc que la 1a pregunta: si no, 'avoid-all'
+// el deixava sol al peu de la pàgina anterior.
+function pdfEscrita(escrita, written, titol) {
+  return (
+    <div>
+      {escrita.questions.map((q, i) => {
+        const mine = written.find((w) => w.id === q.id)
+        const self = SELF_LABELS.find((l) => l.id === mine?.self)
+        const fets = mine?.must.filter((m) => m.done).length ?? 0
+        const card = (
+          <div key={q.id} style={pdfCard} className="pdf-block">
+            <p style={{ fontWeight: 700, margin: '0 0 2px' }}>
+              {i + 1}. {q.text}
+            </p>
+            <p style={pdfMeta}>
+              {[q.oa, q.source].filter(Boolean).join(' · ')}
+              {' · '}
+              <strong>{self ? self.label : 'sense valorar'}</strong>
+              {q.must?.length ? ` · ${fets}/${q.must.length} elements` : ''}
+            </p>
+            <p style={{ margin: '4px 0 0' }}>
+              <strong>AS · </strong>
+              {q.model.as}
+            </p>
+            <p style={{ margin: '4px 0 0' }}>
+              <strong>AE · </strong>
+              {q.model.ae}
+            </p>
+            {q.must?.length > 0 && (
+              <p style={{ ...pdfMeta, marginTop: 4 }}>Hi ha de sortir: {q.must.join(' · ')}</p>
+            )}
+          </div>
+        )
+        return i === 0 ? (
+          <div key={q.id} className="pdf-block">
+            <h2 style={pdfH2}>{titol}</h2>
+            {card}
+          </div>
+        ) : (
+          card
+        )
+      })}
+    </div>
+  )
+}
+
+// Bloc de test del PDF: només si l'alumne n'ha respost alguna.
+function pdfTest(results, titol) {
+  if (!results?.length) return null
+  return (
+    <div className="pdf-block">
+      <h2 style={pdfH2}>{titol}</h2>
+      <table style={pdfTable}>
+        <tbody>
+          {results.map((r, i) => (
+            <tr key={r.id}>
+              <td style={pdfTd}>
+                <strong>{i + 1}.</strong> {r.text}
+                <br />
+                <span style={pdfMeta}>
+                  La teva: {r.chosen || '—'}
+                  {!r.ok && r.chosen ? ` · Correcta: ${r.correct}` : ''}
+                </span>
+              </td>
+              <td style={{ ...pdfTd, width: 34, fontWeight: 700, textAlign: 'center' }}>
+                {r.chosen ? (r.ok ? '✓' : '✗') : '—'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

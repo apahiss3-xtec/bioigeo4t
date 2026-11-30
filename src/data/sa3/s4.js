@@ -53,6 +53,14 @@ export const sa3s4 = {
   // ── EXPLICA ───────────────────────────────────────────────
   theoryPoints: [
     {
+      id: "t0",
+      apartat: "teoria",
+      heading: "Per a l'exercici: llegir una ==mutació== pas a pas",
+      text: "A l'exercici avaluatiu tindràs la ==taula del codi genètic==. Segueix sempre aquests passos: (1) ==Transcriu== la cadena motlle a ==ARNm== per complementarietat: davant de ==A== hi va ==U==, davant de ==T== hi va ==A==, davant de ==G== hi va ==C== i davant de ==C== hi va ==G==. (2) Talla l'ARNm de ==tres en tres== des de l'==AUG== (inici): cada grup és un ==codó==. (3) Busca cada codó a la ==taula== i escriu l'==aminoàcid==; si surt un ==STOP==, la proteïna s'acaba allà. (4) ==Compara== la seqüència sana amb la mutada codó per codó: on canvia la lletra i què passa (un ==altre aminoàcid==, un ==STOP abans d'hora== que deixa la proteïna curta, o el ==mateix aminoàcid==, una ==mutació silenciosa==). (5) Explica el camí ==gen → ARNm → proteïna → símptoma==. Per saber si ==passa als fills==, mira ==on== és la mutació: si és a ==totes les cèl·lules== (sang, saliva…) és ==germinal|p== i s'hereta; si només és en un ==teixit== (un tumor), és ==somàtica|p== i no.",
+      badge: "📝 Exercici avaluatiu",
+      type: "concept"
+    },
+    {
       id: "t1",
       apartat: "teoria",
       heading: "CRISPR: unes ==tisores moleculars== per editar l'ADN",
@@ -84,7 +92,7 @@ export const sa3s4 = {
       id: "t3",
       apartat: "teoria",
       heading: "==Fets== o ==soroll==: destriar la informació (graella de SA1)",
-      text: "Sobre CRISPR circula molta informació desigual. Per destriar-la, torna a la ==graella de fonts fiables== de SA1: ==qui== ho diu, si hi ha una ==institució== al darrere, quina ==intenció== té (informar, vendre, espantar) i si es pot ==verificar== amb altres fonts. Un mateix fet es pot explicar com a ==notícia rigorosa== o com a ==titular sensacionalista==. Cal separar el ==fet contrastat== de l'==opinió== i l'==exageració==: allò que no es pot verificar ni contrastar ==no és ciència==, encara que ho sembli.",
+      text: "Sobre CRISPR circula molta informació desigual. Per destriar-la, torna a la ==graella de fonts fiables== de SA1: ==qui== ho diu, si hi ha una ==institució== al darrere, quina ==intenció== té (informar, vendre, espantar) i si es pot ==verificar== amb altres fonts. Un mateix fet es pot explicar com a ==notícia rigorosa== o com a ==titular sensacionalista==. Cal separar el ==fet contrastat== de l'==opinió== i l'==exageració==: allò que no es pot verificar ni contrastar ==no és ciència==, encara que ho sembli. Senyals d'==alerta==: (1) «==resultats garantits==» o promeses de miracles; (2) testimonis en lloc de ==dades==; (3) qui t'informa ==guanya diners== si te'l creus; (4) cap ==autor== ni ==estudi== enllaçat; (5) un ==titular== que diu més que el text. Davant d'un titular exagerat, ves a la ==font original==.",
       images: [
         {
           "src": "/images/sa3-fotos/diaris.jpg",
@@ -106,6 +114,14 @@ export const sa3s4 = {
           "credit": "Nikodem Nijaki · CC BY-SA 3.0 · Wikimedia Commons"
         }
       ],
+      type: "concept"
+    },
+    {
+      id: "t5",
+      apartat: "teoria",
+      heading: "Per al debat i l'assaig: ==respondre==, ==matisar== i ==concloure==",
+      text: "Un argument complet té tres peces: «Crec que…» (==postura==), «perquè…» (==raó==) i «com mostra…» (==prova== o ==valor==: salut, llibertat, igualtat, precaució). Quan algú pensa diferent, respon en tres moviments: (1) ==resumeix== el que ha dit («Si t'he entès bé…»); (2) respon a la seva ==raó== o a la seva ==prova==, mai a la persona; (3) ==matisa== o ==mantén== la teva postura i digues per què. A l'assaig, la ==conclusió== respon la pregunta amb ==condicions== (quan canviaries d'opinió) i no fa dir a la ciència més del que ==sap==: per exemple, CRISPR encara pot tallar ==fora del lloc buscat==, i un embrió editat pot quedar ==mosaic== (no totes les cèl·lules corregides). Hi has de connectar ==Rosalind Franklin==: la seva ==fotografia 51== de raigs X va ser clau per descobrir la ==doble hèlix==, però el ==Nobel del 1962== el van rebre Watson, Crick i Wilkins, quan ella ja havia mort (1958). Avui ens podem fer la mateixa pregunta amb CRISPR: ==qui investiga==, ==qui decideix== i ==qui en treu profit==.",
+      badge: "💬 Debat i assaig",
       type: "concept"
     }
   ],
