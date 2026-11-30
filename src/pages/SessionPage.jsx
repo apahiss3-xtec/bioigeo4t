@@ -132,7 +132,10 @@ export default function SessionPage() {
   // Gràfiques que han d'anar ABANS de la teoria de l'apartat (ordre lògic:
   // p. ex. mostrar els nivells d'organització abans de justificar res).
   const graphicsBefore = (n) => graphicsByApartat(n).filter((g) => g.before)
-  const graphicsAfter = (n) => graphicsByApartat(n).filter((g) => !g.before)
+  // g.despresApp (mode guia): just a sota de l'aplicatiu, no al final de l'apartat.
+  const graphicsDespresApp = (n) => graphicsByApartat(n).filter((g) => g.despresApp)
+  const graphicsAfter = (n) =>
+    graphicsByApartat(n).filter((g) => !g.before && !(session.guiaPerApartats && g.despresApp))
   // Apartats de teoria (2, 3, …): exclou l'1 (va dins d'Explora) i ordena.
   const theoryApartatNums = hasApartats
     ? [...new Set(session.theoryPoints.filter((p) => p.apartat && p.apartat !== '1').map((p) => p.apartat))].sort()
@@ -352,6 +355,14 @@ export default function SessionPage() {
         {appAqui && (
           <div className="mb-6">
             <AppFrame appSrc={appSrcAny} title={session.title} />
+          </div>
+        )}
+
+        {numerat && graphicsDespresApp(num).length > 0 && (
+          <div className="mb-6 grid gap-6">
+            {graphicsDespresApp(num).map((g) => (
+              <GraphicFigure key={g.id} g={g} />
+            ))}
           </div>
         )}
 
