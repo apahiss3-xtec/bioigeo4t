@@ -110,6 +110,12 @@ export const sa3s3 = {
       heading: "El camí de la informació: ==transcripció== i ==traducció==",
       text: "L'ADN es queda al ==nucli|p==, però les proteïnes es fabriquen fora, al ==citoplasma|p==. Per això la cèl·lula fa una còpia d'un gen en forma d'==ARN missatger (ARNm)==: aquest pas es diu ==transcripció== i el fa una màquina, l'==ARN polimerasa==. L'ARNm surt del nucli i, al ==ribosoma|p==, es llegeix per fabricar la proteïna: aquest segon pas és la ==traducció==. El camí complet és ==gen → ARNm → proteïna → característica==. L'ARN polimerasa llegeix una de les dues cadenes, la ==cadena motlle==, i fabrica l'ARNm per ==complementarietat==.",
       video: "/animacions/sa3-s3-transcripcio-traduccio.mp4",
+      youtube: {
+        "id": "KPsnmH666cI",
+        "title": "Síntesis de proteínas - Procesos de transcripción y traducción",
+        "note": "Vídeo (en castellà): la síntesi de proteïnes pas a pas. On passa la transcripció, on passa la traducció i qui hi fa cada feina?",
+        "credit": "Clases virtuales Neuro · YouTube"
+      },
       type: "concept"
     },
     {
@@ -153,6 +159,14 @@ export const sa3s3 = {
         }
       ],
       type: "concept"
+    },
+    {
+      id: "t5",
+      apartat: "4",
+      heading: "Mutació ==germinal== o ==somàtica==: passa als fills o no?",
+      text: "No totes les mutacions es ==transmeten==. Depèn de ==en quina cèl·lula== passen. (1) Una mutació ==somàtica== passa en una cèl·lula del ==cos== (la pell, el pulmó, la medul·la…): l'afecta a ella i a les cèl·lules que en surtin per ==mitosi|p==, però ==no arriba als gàmetes== i, per tant, ==no s'hereta==. Moltes ==càncers== comencen així. (2) Una mutació ==germinal== és a la ==línia germinal==, les cèl·lules que fan els ==gàmetes|p== (òvuls i espermatozoides): passa al ==zigot== i el fill la porta a ==totes les seves cèl·lules==, també als seus gàmetes. Per això ==s'hereta==. L'==anèmia falciforme== és hereditària: la mutació va arribar amb un gàmeta del pare o de la mare. I només les mutacions germinals poden ser matèria primera de l'==evolució== (SA5).",
+      type: "concept",
+      badge: "🧬 Clau per a la sessió 4"
     }
   ],
 
@@ -235,10 +249,11 @@ export const sa3s3 = {
         title: "Una lletra ho canvia tot: la mutació",
         time: "17 min",
         phase: "elabora",
-        instruction: "Tradueix el gen MUTAT (anèmia falciforme), compara'l amb el normal de l'apartat 2 i omple la taula: lletra, codó i aminoàcid que canvien. Explica el camí complet fins a la persona.",
+        instruction: "Tradueix el gen MUTAT (anèmia falciforme), compara'l amb el normal de l'apartat 2 i omple la taula: lletra, codó i aminoàcid que canvien. Explica el camí complet fins a la persona. Per tancar, el docent explica la diferència entre mutació germinal (s'hereta) i somàtica (no s'hereta): la necessitaràs a la sessió 4.",
         hints: [
           "Compara el gen normal i el mutat l'un al costat de l'altre.",
-          "Si el codó nou dona el mateix aminoàcid, la proteïna no canvia (mutació silenciosa)."
+          "Si el codó nou dona el mateix aminoàcid, la proteïna no canvia (mutació silenciosa).",
+          "En acabar la taula: aquesta mutació, la persona la va heretar o li va aparèixer al cos? Pensa en quina cèl·lula havia de ser la lletra canviada perquè arribés al fill."
         ]
       }
     ]
