@@ -176,6 +176,7 @@ export const sa3s4 = {
   // ── ELABORA ──────────────────────────────────────────────
   fitxaUrl: { A: "/fitxes/sa3-s4-fitxa-A.html", B: "/fitxes/sa3-s4-fitxa-B.html", C: "/fitxes/sa3-s4-fitxa-C.html" },
   sessionMaterials: [
+    { id: "preparacio-debat", title: "Prepara el debat CRISPR (omple'l a l'ordinador i entrega'l en PDF)", url: "/fitxes/sa3-preparacio-debat-crispr.html", who: "alumnat" },
     { id: "rubrica-assaig", title: "Rúbrica de l'assaig argumentatiu sobre CRISPR", url: "/fitxes/sa3-rubrica-assaig-crispr.html", who: "alumnat" },
     { id: "pauta-debat", title: "Pauta d'observació del debat CRISPR", url: "/fitxes/sa3-pauta-debat-crispr.html", who: "alumnat" }
   ],
