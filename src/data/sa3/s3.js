@@ -287,9 +287,13 @@ export const sa3s3 = {
     type: "reflection"
   },
 
+  sessionMaterials: [
+    { id: "preparacio-debat", title: "Deures: prepara el debat CRISPR (passos 1 a 4, abans de la S4)", url: "/fitxes/sa3-preparacio-debat-crispr.html", who: "alumnat" }
+  ],
+
   // ── FEINA A CASA ─────────────────────────────────────────
   homework: {
-    description: "Prepara't per al debat de la propera sessió sobre CRISPR (edició genètica): si ara ja saps que canviar una lletra de l'ADN pot curar o causar una malaltia, pensa DOS arguments a favor i DOS en contra d'editar el genoma d'un embrió humà. Anota d'on has tret la informació (recorda la graella de fonts fiables de SA1). Porta-ho escrit (4 arguments i la font de cadascun): ho recollirem a l'inici de la propera sessió.",
+    description: "Prepara el debat de la propera sessió sobre CRISPR (edició genètica): obre el full «Prepara el debat sobre CRISPR», que trobaràs als materials d'aquesta sessió, i omple a l'ordinador els passos 1 a 4. Hi has d'escriure DOS arguments a favor i DOS en contra d'editar el genoma d'un embrió humà, amb la font d'on has tret cada informació (recorda la graella de fonts fiables de SA1). Fes-ho a l'ordinador que portaràs a classe, perquè les respostes només es desen allà. El faràs servir a la sessió 4 i l'entregaràs en PDF després del debat.",
     note: "Connecta el mecanisme (avui: com una lletra canvia la proteïna) amb la decisió ètica (S4: hauríem de reescriure-la nosaltres?)."
   },
 

@@ -176,7 +176,7 @@ export const sa3s4 = {
   // ── ELABORA ──────────────────────────────────────────────
   fitxaUrl: { A: "/fitxes/sa3-s4-fitxa-A.html", B: "/fitxes/sa3-s4-fitxa-B.html", C: "/fitxes/sa3-s4-fitxa-C.html" },
   sessionMaterials: [
-    { id: "preparacio-debat", title: "Prepara el debat CRISPR (omple'l a l'ordinador i entrega'l en PDF)", url: "/fitxes/sa3-preparacio-debat-crispr.html", who: "alumnat" },
+    { id: "preparacio-debat", title: "Prepara el debat CRISPR (passos 1 a 4 a casa; entrega'l en PDF després del debat)", url: "/fitxes/sa3-preparacio-debat-crispr.html", who: "alumnat" },
     { id: "rubrica-assaig", title: "Rúbrica de l'assaig argumentatiu sobre CRISPR", url: "/fitxes/sa3-rubrica-assaig-crispr.html", who: "alumnat" },
     { id: "pauta-debat", title: "Pauta d'observació del debat CRISPR", url: "/fitxes/sa3-pauta-debat-crispr.html", who: "alumnat" }
   ],
@@ -193,11 +193,11 @@ export const sa3s4 = {
         title: "Punts pendents de les sessions anteriors",
         time: "7 min",
         phase: "engage",
-        instruction: "Abans de començar la fitxa, treu els deures i deixa'ls damunt la taula: els faràs servir als apartats de fonts fiables i de l'assaig. Comprova amb el company que no et falta res.",
+        instruction: "Abans de començar la fitxa, obre el full «Prepara el debat sobre CRISPR» que has omplert a casa: el faràs servir als apartats de fonts fiables, al debat i a l'assaig. Comprova amb el company que no et falta res.",
         items: [
-          "Els 2 arguments a favor i els 2 en contra d'editar el genoma d'un embrió humà (deures de la S3), amb la font d'on has tret cada informació anotada.",
+          "El full de preparació amb els passos 1 a 4 omplerts (deures de la S3): inclou els 2 arguments a favor i els 2 en contra d'editar el genoma d'un embrió humà, amb la font de cada informació.",
           "La notícia de genètica, ADN o CRISPR que vas portar a la S1 (paper o captura), amb qui la signa i la intenció que li veus: la podràs fer servir per practicar la fiabilitat de fonts.",
-          "Si te'n falta algun, anota ara mateix el que recordis; els completaràs mentre treballes les fonts (apartat 3) i l'assaig (apartat 4)."
+          "Si et falta algun argument, anota ara mateix el que recordis; els completaràs mentre treballes les fonts (apartat 3) i l'assaig (apartat 4)."
         ]
       },
       {
@@ -250,10 +250,10 @@ export const sa3s4 = {
         phase: "elabora",
         instruction: "Debat en gran grup sobre l'edició genètica d'embrions humans. Defensa la postura amb arguments (postura + raó + prova o valor), escolta l'altra banda i apunta el que et servirà per a l'assaig de l'apartat 4. No es tracta de guanyar.",
         items: [
-          "Tingues a mà els teus 2 arguments a favor i 2 en contra, i les fonts de l'apartat 3.",
+          "Tingues obert el full de preparació (els teus arguments i com respondràs) i a mà les fonts de l'apartat 3.",
           "Quan parlis, digues si el teu argument és de «què es pot fer» (ciència) o de «què s'hauria de fer» (ètica).",
           "Abans de respondre, resumeix en una frase el que ha dit l'altra persona.",
-          "Anota el millor argument de cada banda: els faràs servir a l'assaig."
+          "Anota al full, a «Durant el debat», el millor argument de cada banda: els faràs servir a l'assaig."
         ],
         hints: [
           "Si no saps com començar: «Crec que… perquè…, com mostra…».",
