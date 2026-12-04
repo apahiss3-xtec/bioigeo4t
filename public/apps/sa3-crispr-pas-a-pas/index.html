@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRISPR pas a pas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:ital,wght@0,500;0,600;0,700;1,700&family=Quicksand:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE Temple Obert: warm, patient, a teacher who sits beside a 4t ESO student with DIL
+   IDEA the course site's own pages, one working thing per page, the genome as a cookbook
+   PICTURE each page has one working thing: 3D helix, mutation playground, CRISPR scissors, scale
+   COLOUR Temple Obert: warm off-white ground, brown ink, purple-ink + orange brand, SA3 blue (#2E4A9E / #5B7BE0) as biome; DNA letters keep their own colours
+   TYPE Fira Sans Extra Condensed (display, uppercase kickers) + Quicksand body in the site's easy-read mode (19px / line-height 2)
+   LAYOUT white header with the Bio i Geo Temple logo, chapter rail on laptop; on phone the rail becomes a scroller */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fdfafb,#1a1520);--bg-soft:light-dark(#f6f1fa,#221b2a);--surface:light-dark(#ffffff,#251e2e);--surface-2:light-dark(#f5f1f8,#2e2638);
+  --ink:light-dark(#4a3f3f,#f1e9ee);--mute:light-dark(#6b5e5e,#bfb1bb);
+  --rule:light-dark(rgba(74,63,63,.10),rgba(255,255,255,.10));--rule-strong:light-dark(rgba(124,58,237,.28),rgba(192,132,252,.38));
+  --purple:#c084fc;--pink:light-dark(#7c3aed,#c4a1ff);--purple-deep:#9333ea;--orange:#e8872e;
+  --biome:light-dark(#2E4A9E,#9db2ff);--biome-accent:#5B7BE0;
+  --shadow-soft:0 10px 32px light-dark(rgba(74,63,63,.08),rgba(0,0,0,.35));--shadow-float:0 18px 44px rgba(192,132,252,.18);
+  --soft:var(--surface-2);--soft2:light-dark(#ece4f3,#3a3046);--line:light-dark(#e6dcea,#3e3448);
+  --A:#2a66e0;--T:#f0a020;--C:#d43a76;--G:#0e9a6b;--U:#7b4dff;--cut:#e4572e;
+  --ok:light-dark(#0b7d57,#3fd39d);--no:light-dark(#c02a63,#ff7aa8);--hl:color-mix(in oklab,var(--orange) 16%,transparent);--fs:19px;
+  --disp:"Fira Sans Extra Condensed","Fira Sans Condensed","Arial Narrow",sans-serif}
+:root{--pi:var(--pink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 var(--fs)/2 Quicksand,"Atkinson Hyperlegible",Verdana,sans-serif;letter-spacing:.01em;word-spacing:.05em;overflow-x:clip}
+::selection{background:var(--pi);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#e3dcec;border-radius:99px}::-webkit-scrollbar-thumb:hover{background:var(--purple)}
+button,input,textarea,select{font:inherit;color:inherit}
+img{max-width:100%;display:block}
+a{color:var(--pi)}
+b,strong{font-weight:700}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:8px max(16px,3vw);background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule);color:var(--ink);min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand img{height:42px;width:auto}
+.brand span{display:flex;flex-direction:column;line-height:1.05}
+.brand small{font:600 12px/1.1 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--pi)}
+.top b{font:700 21px/1.05 var(--disp);letter-spacing:-.01em;white-space:nowrap}
+.top .sp{flex:1}
+.bar{height:8px;background:var(--surface-2);border-radius:99px;flex:1;max-width:320px;overflow:hidden;border:1px solid var(--rule)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--pi) 60%,var(--orange));width:0;transition:width .5s;border-radius:99px}
+.tb{background:var(--surface-2);border:1px solid var(--rule);color:var(--pi);border-radius:99px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font:600 16px/1 Quicksand,sans-serif;transition:background .2s,color .2s}
+.tb:hover{background:var(--pi);color:#fff}
+.tb:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.tb svg{width:22px;height:22px}
+.app{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100% - 64px)}
+.rail{border-right:1px solid var(--rule);background:var(--bg-soft);padding:18px 12px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto}
+.rail h4{margin:18px 10px 6px;font:600 13px/1.2 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--pi)}
+.rail button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:16px;padding:8px 10px;font-size:15px;font-weight:600;line-height:1.3;cursor:pointer;min-height:44px;transition:background .2s}
+.rail button:hover{background:var(--surface)}
+.rail button.on{background:var(--pi);color:#fff;box-shadow:var(--shadow-float)}
+.rail .dot{flex:none;width:26px;height:26px;border-radius:50%;background:color-mix(in oklab,var(--biome-accent) 16%,transparent);color:var(--biome);display:grid;place-items:center;font-size:12px;font-weight:700}
+.rail button.done .dot{background:var(--ok);color:#fff}
+.rail button.on .dot{background:#fff;color:var(--pi)}
+main{padding:30px max(16px,4vw) 120px;max-width:980px;width:100%}
+.step{display:none;animation:in .45s ease both}
+.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.kick{display:inline-block;font:600 .8rem/1.2 var(--disp);letter-spacing:.08em;text-transform:uppercase;padding:.4rem .95rem;border-radius:99px;background:var(--pi);color:#fff;margin-bottom:10px}
+.p1 .kick{background:var(--biome)}
+.p2 .kick{background:var(--pi)}
+.p3 .kick{background:var(--orange);color:#2a211c}
+h1,h2,h3{font-family:var(--disp);font-weight:700;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:.1em 0 .4em}
+h1{font-size:clamp(40px,6vw,62px)}h2{font-size:clamp(32px,4.4vw,48px)}
+h3{font-size:1.4em;margin:1.1em 0 .35em;color:var(--ink)}
+p{margin:.4em 0 .8em;max-width:62ch}
+.lead{font-size:1.1em;max-width:56ch;color:var(--mute)}
+.w{background:var(--hl);border-bottom:2px dotted var(--orange);cursor:help;border-radius:.3em .3em 0 0;padding:0 .18em;font-weight:700;transition:background .2s}
+.w:hover{background:color-mix(in oklab,var(--orange) 28%,transparent)}
+.hl{display:inline-block;background:color-mix(in oklab,var(--biome-accent) 22%,transparent);font-weight:700;padding:0 .18em;border-radius:.3em;transform:rotate(-1.2deg);line-height:1.5}
+.idea{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border-radius:24px;padding:18px 20px;margin:22px 0;border:1px solid var(--rule);box-shadow:var(--shadow-soft)}
+.idea::before{content:"";flex:none;width:38px;height:38px;border-radius:50%;background:var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a211c' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z'/%3E%3C/svg%3E") center/22px no-repeat}
+.idea b:first-child{display:block;font:600 .85rem/1.4 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--pi)}
+.exam{border-left:6px solid var(--biome)}.exam::before{background-color:var(--biome);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E")}
+.exam b:first-child{color:var(--biome)}
+.doc{border-left:6px solid var(--pi)}.doc::before{background-color:var(--pi);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5'/%3E%3C/svg%3E")}
+.btn{border:2px solid var(--pi);background:var(--pi);color:#fff;border-radius:99px;min-height:50px;padding:8px 24px;font-weight:700;cursor:pointer;font-size:17px;box-shadow:var(--shadow-float);transition:transform .15s,filter .2s}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--rule);box-shadow:var(--shadow-soft)}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:24px;padding:18px 20px;box-shadow:var(--shadow-soft);transition:box-shadow .25s}
+.card:hover{box-shadow:var(--shadow-float)}
+.card h3{margin-top:0}
+figure{margin:18px 0}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px;line-height:1.5}
+.ph{border-radius:20px;width:100%;height:240px;object-fit:cover;background:var(--soft2)}
+.fig{position:relative;border-radius:24px;background:var(--surface);border:1px solid var(--rule);box-shadow:var(--shadow-soft);overflow:hidden}
+.ch{border:2px solid var(--line);background:var(--surface);border-radius:16px;min-height:46px;padding:6px 16px;cursor:pointer;font-size:16px;font-weight:600;line-height:1.4;text-align:left;transition:border-color .2s}
+.ch:hover{border-color:var(--pi)}
+.ch.on{background:var(--pi);color:#fff;border-color:var(--pi)}
+.ch.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch.bad{background:var(--no);border-color:var(--no);color:#fff;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:1.7em;font-weight:700;margin:8px 0}
+.fb.ok{color:var(--ok)}.fb.ko{color:var(--no)}
+textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--surface);font-size:17px;line-height:1.6;transition:border-color .2s}
+textarea:focus,input[type=text]:focus{border-color:var(--pi)}
+textarea{min-height:80px;resize:vertical}
+label.l{display:block;font-weight:700;margin:12px 0 4px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.chip{border:1px dashed var(--rule-strong);background:transparent;color:var(--pi);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600;cursor:pointer;min-height:36px;text-align:left;line-height:1.3}
+.chip:hover{background:var(--surface-2);border-style:solid}
+.nav{position:fixed;bottom:0;left:270px;right:0;display:flex;justify-content:space-between;gap:10px;padding:12px max(16px,4vw);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--rule);z-index:15}
+.nav .btn{min-width:140px}
+.tile{display:inline-grid;place-items:center;width:44px;height:48px;border-radius:12px;font:700 24px/1 var(--disp);color:#fff;margin:2px;border:0;transition:transform .2s,background .2s}
+.tA{background:var(--A)}.tT{background:var(--T);color:#3b2f2f}.tC{background:var(--C)}.tG{background:var(--G)}.tU{background:var(--U)}.tq{background:var(--surface-2);color:var(--mute);border:2px dashed var(--line)}
+.trip{display:inline-flex;padding:4px;border-radius:16px;margin:3px;background:var(--surface-2)}
+.cgrid{--tw:clamp(28px,3.1vw,42px);display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--r),auto);justify-content:start;align-items:center;gap:6px 10px;margin:10px 0;overflow-x:auto;padding-bottom:4px}
+.cgrid .trip{margin:0;justify-self:center}
+.cgrid .tile{width:var(--tw);height:calc(var(--tw)*1.12);font-size:calc(var(--tw)*.56);border-radius:10px;margin:1px}
+.cgrid .aa{justify-self:stretch;margin:0}
+.cl{font:600 13px/1.25 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--pi);text-align:right;padding-right:4px}
+.cl small{display:block;font-size:11px;color:var(--ink-soft,#7a6e6e);letter-spacing:.04em}
+.cn{display:none}
+@media(max-width:760px){.cgrid{--tw:30px;grid-auto-flow:row;grid-template-rows:none;grid-template-columns:auto repeat(var(--r),auto);gap:6px 8px;justify-content:center}
+ .cl{text-align:center;padding:0}.cn{display:block;font:700 13px/1 var(--disp);color:var(--pi);text-transform:uppercase;letter-spacing:.06em}}
+.lbl{font:600 13px/1.4 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--pi);margin:12px 0 2px}
+.aa{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border-radius:22px;font-weight:700;font-size:15px;background:color-mix(in oklab,var(--biome-accent) 16%,transparent);color:var(--biome);margin:3px}
+.aa.stop{background:var(--cut);color:#fff}.aa.chg{outline:3px solid var(--cut)}
+table{border-collapse:collapse;width:100%}
+.cod td,.cod th{border:1px solid var(--line);padding:4px 6px;font-size:14px;text-align:left;vertical-align:top;line-height:1.5}
+.cod th{background:var(--surface-2);text-align:center;font:700 18px/1.3 var(--disp)}
+.cod .x{display:block;border-radius:6px;padding:0 4px;transition:background .3s}
+.cod .hr{background:color-mix(in srgb,var(--purple) 26%,transparent)}
+.cod .hit{background:var(--cut);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+.cmp td,.cmp th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.cmp th{font:600 14px/1.3 var(--disp);letter-spacing:.07em;text-transform:uppercase;color:var(--pi)}
+.rev{border:2px dashed var(--rule-strong);background:transparent;color:var(--pi);font-weight:600;border-radius:99px;padding:4px 14px;cursor:pointer;font-size:15px;min-height:40px}
+.light{display:inline-flex;gap:6px;padding:6px 10px;background:#3b3030;border-radius:99px}
+.light i{width:22px;height:22px;border-radius:50%;background:#5c4f4f;transition:background .3s,box-shadow .3s}
+.light.verd i:nth-child(3){background:#2fd58b;box-shadow:0 0 12px #2fd58b}.light.groc i:nth-child(2){background:#ffd23f;box-shadow:0 0 12px #ffd23f}.light.vermell i:nth-child(1){background:#ff4d4d;box-shadow:0 0 12px #ff4d4d}
+.src{background:var(--surface);border:1px solid var(--rule);box-shadow:var(--shadow-soft);border-radius:24px;padding:16px 18px;margin:16px 0}
+.src .what{font:600 13px/1.4 var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--pi)}
+.src q{display:block;font-size:1.05em;font-weight:700;margin:6px 0;quotes:"«" "»"}
+.qrow{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:8px;align-items:center;margin:6px 0}
+.sent{background:var(--surface-2);border-radius:20px;padding:14px 18px;font-size:1.05em;line-height:1.8}
+.sent .a{color:var(--biome);font-weight:700}.sent .b{color:var(--C);font-weight:700}.sent .c{color:var(--ok);font-weight:700}
+.flip{perspective:900px;height:150px;cursor:pointer;border:0;background:none;padding:0;text-align:center}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;display:grid;place-items:center;padding:12px;font-size:17px;line-height:1.4}
+.flip .f{background:linear-gradient(135deg,var(--biome),var(--pi));color:#fff;font:700 28px/1.1 var(--disp);box-shadow:var(--shadow-float)}
+.flip .b{background:var(--surface);transform:rotateY(180deg);border:1px solid var(--rule);box-shadow:var(--shadow-soft)}
+.pop{position:fixed;z-index:50;max-width:320px;background:var(--orange);color:#2a211c;border-radius:18px;padding:12px 16px;font-size:16px;line-height:1.55;box-shadow:0 14px 34px rgba(74,63,63,.25);display:none}
+.pop b{display:block;font:700 22px/1.2 var(--disp)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--pi);color:#fff;padding:10px 20px;border-radius:99px;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none;font-size:16px;font-weight:600;box-shadow:var(--shadow-float)}
+.toast.on{opacity:1}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.route .card{line-height:1.5;font-weight:600}
+.route b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;margin-bottom:8px;font:700 24px/1 var(--disp);background:color-mix(in oklab,var(--biome-accent) 16%,transparent);color:var(--biome)}
+.route .card:nth-child(2) b{background:color-mix(in oklab,var(--purple) 22%,transparent);color:var(--pi)}.route .card:nth-child(3) b{background:color-mix(in oklab,var(--orange) 22%,transparent);color:light-dark(#b0601a,#ffb36b)}.route .card:nth-child(4) b{background:color-mix(in oklab,var(--G) 18%,transparent);color:var(--G)}
+.mission{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0}
+.mission .card{border-top:6px solid var(--biome)}
+.mission .card+.card{border-top-color:var(--pi)}
+.mission h3{font-size:1.5em}
+.zoom{aspect-ratio:3/2;max-width:760px;margin-inline:auto;background:#1d1720}
+.zs{position:absolute;inset:0;margin:0;opacity:0;transform:scale(.5);transition:opacity .7s,transform 1s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.zs.on{opacity:1;transform:scale(1)}
+.zs.past{transform:scale(3.4)}
+.zs img{width:100%;height:100%;object-fit:cover;display:block}
+.zscale{position:absolute;top:12px;left:12px;background:var(--surface);color:var(--ink);font:700 16px/1.2 var(--disp);letter-spacing:.05em;text-transform:uppercase;padding:6px 14px;border-radius:99px;box-shadow:var(--shadow-soft)}
+.zs figcaption{position:absolute;right:0;bottom:0;left:0;margin:0;padding:22px 12px 6px;background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;font-size:12px;line-height:1.3;text-align:right}
+.zmark{position:absolute;width:74px;height:74px;margin:-37px 0 0 -37px;border:4px solid var(--orange);border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 22px var(--orange);animation:zp 1.6s ease-in-out infinite}
+@keyframes zp{50%{transform:scale(1.18)}}
+input[type=range]{width:100%;accent-color:var(--pi);height:44px}
+.z-lab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);gap:4px}
+.z-lab button{background:none;border:0;cursor:pointer;color:inherit;font-size:14px;font-weight:600;padding:4px;min-height:40px}
+.z-lab button.on{color:var(--pi);font-weight:700}
+#helix{height:420px;cursor:grab;touch-action:none;background:radial-gradient(circle at 50% 45%,var(--surface),var(--bg-soft))}
+#helix canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.hx-hint{position:absolute;left:14px;bottom:12px;font-size:14px;color:var(--mute);background:var(--surface);padding:2px 12px;border-radius:99px;border:1px solid var(--rule)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600}
+.legend i{width:18px;height:18px;border-radius:5px}
+.big{font:700 clamp(44px,7vw,72px)/1 var(--disp);color:var(--pi);letter-spacing:-.01em}
+.bookgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.bk{border:1px solid var(--rule);background:var(--surface);box-shadow:var(--shadow-soft);border-radius:24px;padding:16px;cursor:pointer;text-align:left;min-height:130px;display:flex;flex-direction:column;gap:6px;transition:transform .2s,box-shadow .2s}
+.bk:hover{transform:translateY(-3px);box-shadow:var(--shadow-float)}
+.bk .k{font-size:15px;color:var(--mute);font-weight:600}
+.bk .r{font:700 22px/1.2 var(--disp);opacity:0;transition:opacity .4s}
+.bk.on{border-color:var(--G);background:color-mix(in srgb,var(--G) 8%,var(--surface))}
+.bk.on .r{opacity:1}
+.bk svg{width:44px;height:44px}
+.prot{display:flex;flex-wrap:wrap;align-items:center;gap:0;min-height:56px;margin:8px 0}
+.prot i{width:38px;height:38px;border-radius:50%;margin-right:-6px;border:3px solid var(--surface);background:var(--G);transition:all .3s}
+.prot i.chg{background:var(--cut)}
+.prot i.gone{background:transparent;border:3px dashed var(--line)}
+.goal{display:flex;gap:8px;align-items:center;font-size:16px;font-weight:600;margin:4px 0}
+.goal i{width:26px;height:26px;border-radius:50%;background:color-mix(in oklab,var(--biome-accent) 16%,transparent);color:var(--biome);flex:none;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700}
+.goal.ok i{background:var(--ok);color:#fff}
+.body{height:380px}
+.hotspot{cursor:pointer}
+.hotspot circle{transition:r .2s}
+.hotspot:hover circle,.hotspot.on circle{r:17}
+.crispr{height:300px}
+.crispr g.mv{transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+.stepsbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.stepsbar span{padding:6px 14px;border-radius:99px;background:var(--surface-2);font:600 15px/1.3 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.stepsbar span.on{background:var(--pi);color:#fff}
+.scale{height:320px}
+#beam{transition:transform 1s cubic-bezier(.3,1.4,.5,1);transform-origin:300px 110px;transform-box:view-box}
+.arg{display:flex;gap:10px;align-items:flex-start;border:2px solid var(--line);border-radius:18px;padding:10px 14px;margin:6px 0;background:var(--surface);cursor:pointer;text-align:left;width:100%;font-size:16px;font-weight:500;line-height:1.5}
+.arg.on{border-color:var(--pi);background:color-mix(in oklab,var(--purple) 10%,var(--surface))}
+.arg .v{flex:none;font:600 13px/1.4 var(--disp);letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border-radius:99px;background:var(--surface-2);color:var(--pi)}
+.line5{display:grid;gap:8px}
+.cas{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;padding:8px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--rule);box-shadow:var(--shadow-soft)}
+.cas .row{gap:6px}.cas .ch{min-height:40px;padding:4px 12px}
+.meter{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--G),var(--T),var(--cut));margin:6px 0 2px}
+.argcard{border:1px solid var(--rule);border-radius:24px;padding:16px 18px;margin:16px 0;background:var(--surface);box-shadow:var(--shadow-soft)}
+.argcard.fav{border-left:10px solid var(--G)}.argcard.con{border-left:10px solid var(--C)}
+.argcard header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.star{border:1px solid var(--rule);background:var(--surface-2);border-radius:99px;padding:4px 14px;cursor:pointer;min-height:40px;font-size:15px;font-weight:600}
+.star.on{background:var(--orange);border-color:var(--orange);color:#2a211c;font-weight:700}
+.dlg{display:grid;gap:10px;margin:14px 0}
+.bub{max-width:80%;padding:12px 18px;border-radius:22px;line-height:1.55}
+.bub.them{background:var(--surface-2);border-bottom-left-radius:6px}
+.bub.me{background:var(--pi);color:#fff;justify-self:end;border-bottom-right-radius:6px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-radius:18px;cursor:pointer;margin:4px 0;border:1px solid var(--rule);background:var(--surface);width:100%;text-align:left;font-size:17px;line-height:1.5}
+.chk i{flex:none;width:28px;height:28px;border-radius:50%;background:color-mix(in oklab,var(--biome-accent) 16%,transparent);display:grid;place-items:center;font-style:normal}
+.chk.on{border-color:var(--ok)}.chk.on i{background:var(--ok);color:#fff}
+.chk.on i::after{content:"✓";font-weight:800}
+.out{white-space:pre-wrap;background:var(--surface);border-radius:24px;padding:16px 18px;font-size:16px;line-height:1.7;border:1px solid var(--rule);box-shadow:var(--shadow-soft)}
+.out em{color:var(--no);font-style:normal}
+.credits{font-size:13px;color:var(--mute);margin-top:44px;line-height:1.6;border-top:1px solid var(--rule);padding-top:14px;display:flex;gap:12px;align-items:center}
+.credits img{height:44px;width:auto;flex:none}
+.hide{display:none}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);display:flex;overflow-x:auto;gap:4px;padding:8px}.rail h4{display:none}.rail button{flex:none;width:auto;white-space:nowrap}.nav{left:0}.top .bar{display:none}}
+@media(max-width:640px){:root{--fs:18px}.grid2,.grid3,.mission{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:repeat(2,minmax(0,1fr))}.body{height:300px}.zmark{width:50px;height:50px;margin:-25px 0 0 -25px}.zscale{font-size:13px;padding:4px 10px;top:8px;left:8px}#helix{height:340px}.qrow{grid-template-columns:minmax(0,1fr)}.top b{font-size:17px}.brand small{display:none}.brand img{height:34px}.tb span{display:none}.tb{padding:0 10px}.nav .btn{min-width:0;flex:1}.bub{max-width:95%}.tile{width:38px;height:42px;font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#inici"><img src="img/logo-temple.png" alt="Biologia i Geologia · IE Temple"><span><small>SA3 · El codi de la vida</small><b>CRISPR pas a pas</b></span></a>
+  <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+  <span class="sp"></span>
+  <button class="tb" id="fsm" title="Lletra més petita">A−</button>
+  <button class="tb" id="fsp" title="Lletra més gran">A+</button>
+</header>
+<div class="app">
+<nav class="rail" id="rail" aria-label="Pàgines"></nav>
+<main id="main">
+
+<!-- ========== 0 INICI ========== -->
+<section class="step p0" id="inici" data-part="Comencem" data-t="Benvinguda">
+  <span class="kick">Comencem</span>
+  <h1>Del codi de la vida a CRISPR, pas a pas</h1>
+  <p class="lead say">Aquí aprendràs, a poc a poc, tot el que necessites. No has de saber res abans. Anirem d'una cosa petita a una cosa gran.</p>
+  <div class="mission">
+    <div class="card"><h3>Missió 1: la prova</h3><p class="say">Entendre com una lletra de l'ADN canviada pot fer emmalaltir una persona. I què pot fer CRISPR.</p></div>
+    <div class="card"><h3>Missió 2: el debat</h3><p class="say">Preparar el document del debat: tenir arguments, fonts fiables i saber respondre.</p></div>
+  </div>
+  <h3>La pregunta del debat</h3>
+  <p class="big" style="font-size:clamp(28px,4.4vw,44px)">Hem d'editar els gens dels embrions humans?</p>
+  <p class="say">No hi ha una resposta correcta. Pots dir sí, no, o «sí, però només quan…». El que compta és <b>com ho raones</b>.</p>
+  <h3>El camí</h3>
+  <div class="route">
+    <div class="card"><b>1</b>La ciència: ADN, gens, mutacions</div>
+    <div class="card"><b>2</b>CRISPR i el dilema</div>
+    <div class="card"><b>3</b>Fonts i arguments</div>
+    <div class="card"><b>4</b>Full resum per copiar</div>
+  </div>
+  <div class="idea"><div><b>Com funciona aquesta presentació</b>Les paraules <span class="w" data-g="ADN">subratllades amb punts taronja</span> són paraules difícils: clica-les i veuràs què volen dir. Les teves respostes es guarden en aquest ordinador.</div></div>
+  <div class="row"><button class="btn" data-go="next">Comença</button></div>
+</section>
+
+<!-- ========== 1 ON ES ADN ========== -->
+<section class="step p1" id="on-es-adn" data-part="1 · La ciència" data-t="On és l'ADN?">
+  <span class="kick">La ciència · per a la prova</span>
+  <h2>On és l'ADN? Fem zoom</h2>
+  <p class="lead say">Mou la barra. Entrarem dins del teu cos, cada cop més petit, fins a trobar l'ADN.</p>
+  <div class="fig zoom" id="zoom">
+    <figure class="zs" style="transform-origin:37% 46%"><img src="img/zoom-1-persona.jpg" alt="Una infermera frega l'interior de la galta d'una noia amb un bastonet de cotó"><i class="zmark" style="left:37%;top:46%"></i><span class="zscale">Una persona · 1,6 m</span><figcaption>Foto: US Navy, M. Starkey · Domini públic · Wikimedia Commons</figcaption></figure>
+    <figure class="zs" style="transform-origin:26% 42%"><img src="img/zoom-2-cellules.jpg" alt="Cèl·lules de la galta al microscopi, tenyides de blau, amb el nucli més fosc"><i class="zmark" style="left:26%;top:42%"></i><span class="zscale">Una cèl·lula · 0,06 mm</span><figcaption>Foto: Fritzmann2002 · CC BY-SA 4.0 · Wikimedia Commons</figcaption></figure>
+    <figure class="zs" style="transform-origin:46% 39%"><img src="img/zoom-3-nucli.jpg" alt="Cèl·lula al microscopi de fluorescència: el nucli és blau"><i class="zmark" style="left:46%;top:39%"></i><span class="zscale">Un nucli · 0,01 mm</span><figcaption>Foto: 8x57is · CC BY-SA 4.0 · Wikimedia Commons</figcaption></figure>
+    <figure class="zs" style="transform-origin:55% 35%"><img src="img/zoom-4-cromosomes.jpg" alt="Els 46 cromosomes d'una persona, fotografiats al microscopi"><i class="zmark" style="left:55%;top:35%"></i><span class="zscale">Un cromosoma · 0,005 mm</span><figcaption>Foto: Josef Reischig · CC BY-SA 3.0 · Wikimedia Commons</figcaption></figure>
+    <figure class="zs" style="transform-origin:50% 50%"><img src="img/zoom-5-adn.jpg" alt="Model de la molècula d'ADN: cada bola és un àtom"><span class="zscale">L'ADN · 0,000002 mm d'ample</span><figcaption>Model: Ude · Domini públic · Wikimedia Commons</figcaption></figure>
+  </div>
+  <input type="range" min="0" max="4" step="1" value="0" id="zr" aria-label="Nivell de zoom">
+  <div class="z-lab" id="zl"><button data-z="0">Persona</button><button data-z="1">Cèl·lules</button><button data-z="2">Nucli</button><button data-z="3">Cromosomes</button><button data-z="4">ADN</button></div>
+  <div class="idea"><div id="ztxt" class="say"></div></div>
+  <figure><img class="ph" src="img/cromosomes-fluorescencia.jpg" alt="Cromosomes reals pintats de colors amb fluorescència" style="height:200px"><figcaption>Cromosomes reals, pintats amb llum de colors al microscopi. Foto: Steffen Dietzel · CC BY-SA 3.0 · Wikimedia Commons</figcaption></figure>
+</section>
+
+<!-- ========== 2 ADN 3D ========== -->
+<section class="step p1" id="adn-3d" data-part="1 · La ciència" data-t="L'ADN en 3D">
+  <span class="kick">La ciència · per a la prova</span>
+  <h2>L'ADN és una escala que gira</h2>
+  <p class="lead say">Arrossega l'ADN per fer-lo girar. Mou la barra per desenrotllar-lo i veure que és una escala.</p>
+  <div class="fig" id="helix"><span class="hx-hint">Arrossega per girar</span></div>
+  <label class="l" for="tw">Enrotllat ↔ escala plana</label>
+  <input type="range" id="tw" min="0" max="100" value="100">
+  <div class="legend"><span><i style="background:var(--A)"></i>A</span><span><i style="background:var(--T)"></i>T</span><span><i style="background:var(--C)"></i>C</span><span><i style="background:var(--G)"></i>G</span></div>
+  <div class="grid2">
+    <div><h3>Només 4 lletres</h3><p class="say">L'ADN s'escriu amb només 4 lletres: <b>A, T, C i G</b>. Cada graó de l'escala són dues lletres que fan parella.</p><p class="say">Les parelles sempre són les mateixes: <b>A amb T</b>, i <b>C amb G</b>.</p></div>
+    <div class="card"><h3>Joc: quina és la parella?</h3><div class="row" style="gap:16px"><span class="tile" id="pq" style="width:64px;height:70px;font-size:34px">A</span><span style="font-size:28px">+</span><span class="tile tq" style="width:64px;height:70px;font-size:34px">?</span></div><div class="row" id="pbtn" style="margin-top:12px"></div><p class="fb" id="pfb"></p><p style="font-size:15px;color:var(--mute)">Encerts: <b id="psc">0</b> de 6</p></div>
+  </div>
+  <div class="idea"><div class="say"><b>Idea clau</b>L'ADN és una escala que gira. Té 4 lletres. A va amb T. C va amb G.</div></div>
+</section>
+
+<!-- ========== 3 RECEPTES ========== -->
+<section class="step p1" id="receptes" data-part="1 · La ciència" data-t="Gen = recepta">
+  <span class="kick">La ciència · per a la prova</span>
+  <h2>L'ADN és un llibre de receptes</h2>
+  <p class="lead say">Imagina una cuina. Clica cada targeta per descobrir què és, de veritat, dins la cèl·lula.</p>
+  <div class="bookgrid" id="book"></div>
+  <div class="grid2" style="margin-top:18px">
+    <div><h3>Un exemple: la recepta de l'hemoglobina</h3><p class="say">El gen <b>HBB</b> és la recepta d'una proteïna: la <span class="w" data-g="hemoglobina">hemoglobina</span>. Viu als glòbuls vermells i <b>porta l'oxigen</b> per tot el cos.</p><p class="say">Si la recepta té una errada, la proteïna surt malament. Llavors la sang no porta bé l'oxigen i la persona està sempre cansada.</p></div>
+    <figure><img class="ph" src="img/globuls-normals-falciformes.jpg" alt="Glòbuls vermells rodons i glòbuls en forma de falç"><figcaption>Glòbuls vermells normals (rodons) i malalts (en forma de falç), per una errada a la recepta de l'hemoglobina. Foto: Confidence24 · CC BY-SA 4.0 · Wikimedia Commons</figcaption></figure>
+  </div>
+  <div class="idea exam"><div class="say"><b>Per a la prova</b>Gen: tros d'ADN amb la recepta d'una proteïna. Proteïna: la peça que fa la feina al cos.</div></div>
+</section>
+
+<!-- ========== 4 ADN -> ARNm ========== -->
+<section class="step p1" id="adn-arnm" data-part="1 · La ciència" data-t="De l'ADN a l'ARNm">
+  <span class="kick">La ciència · per a la prova</span>
+  <h2>Fem una còpia de la recepta: l'ARNm</h2>
+  <p class="lead say">L'ADN no pot sortir del nucli. Per això la cèl·lula en fa una còpia: l'<span class="w" data-g="ARNm">ARNm</span>. Cada lletra es canvia per la seva parella.</p>
+  <div class="card" style="margin:12px 0"><h3 style="margin-bottom:6px">Les parelles ADN → ARNm</h3>
+    <div class="row" style="gap:18px;font-weight:800;font-size:22px">
+      <span><span class="tile tA">A</span> → <span class="tile tU">U</span></span><span><span class="tile tT">T</span> → <span class="tile tA">A</span></span><span><span class="tile tC">C</span> → <span class="tile tG">G</span></span><span><span class="tile tG">G</span> → <span class="tile tC">C</span></span>
+    </div><p class="say" style="margin-bottom:0">Compte: a l'ARN <b>no hi ha T</b>. En lloc de la T hi ha la <b>U</b>.</p></div>
+  <h3>Prova-ho tu: fes l'ARNm</h3>
+  <p class="say">Clica la lletra que fa parella amb cada lletra de l'ADN. Ves codó per codó, lletra a lletra.</p>
+  <div class="cgrid" id="tx-grid" style="--r:2"></div>
+  <div class="row" id="tx-pal" style="margin-top:10px"></div>
+  <p class="fb" id="tx-fb"></p>
+  <button class="btn ghost" id="tx-reset">Torna a començar</button>
+  <div class="idea exam"><div class="say"><b>Per a la prova</b>A passa a U. T passa a A. C passa a G. G passa a C. Ves lletra a lletra, sense pressa.</div></div>
+</section>
+
+<!-- ========== 5 CODI GENETIC ========== -->
+<section class="step p1" id="codi" data-part="1 · La ciència" data-t="El codi genètic">
+  <span class="kick">La ciència · per a la prova</span>
+  <h2>Paraules de 3 lletres: els codons</h2>
+  <p class="lead say">L'ARNm es llegeix de 3 en 3 lletres. Cada grup de 3 és un <span class="w" data-g="codó">codó</span>. Cada codó vol dir una peça: un <span class="w" data-g="aminoàcid">aminoàcid</span>.</p>
+  <div class="grid2">
+    <div>
+      <h3>Com es busca a la taula</h3>
+      <ol class="say"><li>La <b>1a lletra</b>: a l'esquerra.</li><li>La <b>2a lletra</b>: a dalt.</li><li>La <b>3a lletra</b>: dins la casella.</li></ol>
+      <p class="say">Tria 3 lletres i mira com la taula t'ho busca.</p>
+      <div id="cpick"></div>
+      <p class="big" id="cres" style="font-size:40px;margin:10px 0">…</p>
+      <div class="card"><b>AUG</b> = Met = comença aquí.<br><b>STOP</b> = la proteïna s'acaba aquí.</div>
+    </div>
+    <div class="scroll"><table class="cod" id="ctab"></table></div>
+  </div>
+  <h3>Practica: tradueix aquest ARNm</h3>
+  <div id="trq"></div>
+  <p class="fb" id="trfb"></p>
+  <div class="idea exam"><div class="say"><b>Per a la prova</b>Tindràs aquesta mateixa taula. Talla l'ARNm de 3 en 3. Busca: esquerra, dalt, dins. Si surt STOP, la proteïna s'acaba.</div></div>
+</section>
+
+<!-- ========== 6 MUTACIO ========== -->
+<section class="step p1" id="mutacio" data-part="1 · La ciència" data-t="Què és una mutació?">
+  <span class="kick">La ciència · per a la prova</span>
+  <h2>Una mutació: una lletra canviada</h2>
+  <p class="lead say">Una <span class="w" data-g="mutació">mutació</span> és una errada a la recepta: una lletra de l'ADN canvia. Experimenta: clica una lletra de l'ADN per canviar-la.</p>
+  <div class="card">
+    <p class="lbl">Clica una lletra de l'ADN per canviar-la</p>
+    <div class="cgrid" id="mu-grid" style="--r:3"></div>
+    <div class="lbl">La proteïna</div><div class="prot" id="mu-prot"></div>
+    <p class="fb" id="mu-fb" style="font-size:1.05em"></p>
+    <button class="btn ghost" id="mu-reset">Torna a la recepta sana</button>
+  </div>
+  <h3>Reptes: aconsegueix aquestes 3 coses</h3>
+  <div id="mu-goals"></div>
+  <div class="idea exam"><div class="say"><b>Per a la prova</b>Una mutació pot fer 3 coses: (1) canviar un aminoàcid, (2) posar un STOP abans d'hora i fer la proteïna curta, que no funciona, (3) no canviar res.</div></div>
+</section>
+
+<!-- ========== 7 SOMATICA GERMINAL ========== -->
+<section class="step p1" id="somatica-germinal" data-part="1 · La ciència" data-t="Somàtica o germinal">
+  <span class="kick">La ciència · per a la prova</span>
+  <h2>Passarà als fills? Depèn d'on és</h2>
+  <p class="lead say">Clica un punt del cos. Mira on passa la mutació i si arriba als fills.</p>
+  <div class="grid2">
+    <div class="fig body"><svg viewBox="0 0 300 380" style="position:absolute;inset:0;width:100%;height:100%" id="bodysvg" aria-label="Cos amb punts per clicar"></svg></div>
+    <div class="fig body"><svg viewBox="0 0 300 380" style="position:absolute;inset:0;width:100%;height:100%" id="famsvg" aria-label="Pare o mare i dos fills"></svg></div>
+  </div>
+  <div class="idea"><div id="sgtxt" class="say">Clica un dels punts de colors del cos.</div></div>
+  <div class="scroll"><table class="cmp">
+    <tr><th></th><th>Somàtica (cèl·lules del cos)</th><th>Germinal (òvul, espermatozoide, embrió)</th></tr>
+    <tr><td>On és?</td><td>En una part del cos</td><td>A <b>totes</b> les cèl·lules</td></tr>
+    <tr><td>Passa als fills?</td><td><b>NO</b></td><td><b>SÍ</b>, i als néts</td></tr>
+    <tr><td>Exemple</td><td>Melanoma pel sol</td><td>Una malaltia de naixement, com la β-talassèmia</td></tr>
+  </table></div>
+  <h3>Comprova-ho</h3>
+  <div id="sgq"></div>
+  <div class="idea exam"><div class="say"><b>Per a la prova</b>Si la mutació és a la sang, a la saliva i a la pell (a tot arreu), és germinal i passa als fills. Si només és en un tumor, és somàtica i no passa.</div></div>
+</section>
+
+<!-- ========== 8 CRISPR ========== -->
+<section class="step p1" id="crispr" data-part="1 · La ciència" data-t="Què és CRISPR?">
+  <span class="kick">La ciència · per a la prova i el debat</span>
+  <h2>CRISPR: unes tisores amb GPS</h2>
+  <p class="lead say">CRISPR és una eina per arreglar errades de l'ADN. Té dues parts: una <b>guia</b>, que busca el lloc, i una <b>tisora</b>, que talla. Prem el botó per veure-la treballar.</p>
+  <div class="stepsbar" id="cr-steps"><span>1 Busca</span><span>2 Troba</span><span>3 Talla</span><span>4 S'arregla</span></div>
+  <div class="fig crispr"><svg viewBox="0 0 800 300" style="position:absolute;inset:0;width:100%;height:100%" id="crsvg" aria-label="Animació de CRISPR tallant l'ADN"></svg></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="cr-go">Pas següent</button><button class="btn ghost" id="cr-off">I si s'equivoca?</button><button class="btn ghost" id="cr-reset">Reinicia</button></div>
+  <div class="idea"><div id="cr-txt" class="say">L'ADN té una errada (la lletra vermella). Prem «Pas següent».</div></div>
+  <div class="grid2">
+    <figure><img class="ph" src="img/cas9-estructura-real.jpg" alt="Model 3D real de la proteïna Cas9 agafant ADN"><figcaption>La tisora de veritat: la proteïna Cas9 (model 3D). Foto: Nishimasu et al. · CC BY-SA 3.0 · Wikimedia Commons</figcaption></figure>
+    <div><h3>No cal saber més</h3><p class="say">Per a la prova i el debat, només cal saber això: CRISPR <b>busca</b> un lloc concret de l'ADN, el <b>talla</b> i permet <b>canviar-lo</b>.</p><p class="say">La pregunta important no és com talla. És <b>quines cèl·lules</b> editem i <b>fins on</b> hauríem d'arribar.</p></div>
+  </div>
+</section>
+
+<!-- ========== 9 ENTRENA PROVA ========== -->
+<section class="step p1" id="entrena-prova" data-part="1 · La ciència" data-t="Entrena la prova">
+  <span class="kick">Assaig de la prova</span>
+  <h2>Entrena't per a la prova</h2>
+  <p class="lead say">Aquest és un cas nou, semblant al de la prova. Fes-lo amb calma. Si t'equivoques, no passa res: llegeix la pista i torna-hi.</p>
+  <div class="card"><p class="say" style="margin:0"><b>El cas.</b> En Pol té 10 anys i té <b>anèmia falciforme</b>: els glòbuls vermells tenen forma de falç i li fan mal. L'àvia Rosa ha fumat molts anys i té un tumor al pulmó.</p></div>
+  <h3>Bloc 1 · Què diu el gen d'en Pol?</h3>
+  <div id="ep1"></div>
+  <h3>Bloc 2 · Passarà als fills?</h3>
+  <div class="scroll"><table class="cmp"><tr><th>Persona</th><th>Sang</th><th>Saliva</th><th>Pulmó</th></tr><tr><td>En Pol</td><td>mutat</td><td>mutat</td><td>mutat</td></tr><tr><td>L'àvia Rosa</td><td>sana</td><td>sana</td><td>només el tumor: mutat</td></tr></table></div>
+  <div id="ep2"></div>
+  <h3>Bloc 3 · Com es pot ajudar en Pol?</h3>
+  <div class="grid2"><div class="card"><b>Opció B · Edició del cos</b><br>Es treuen cèl·lules mare de la medul·la (dins dels ossos), s'arreglen amb CRISPR i se li tornen a posar.</div><div class="card"><b>Opció C · Edició d'un embrió</b><br>Es corregeix la lletra en un embrió d'una sola cèl·lula, abans de néixer.</div></div>
+  <div id="ep3"></div>
+  <h3>Paraules de la prova: gira les targetes</h3>
+  <div class="grid3" id="flash"></div>
+  <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;min-height:44px">Obre la taula del codi genètic</summary><div class="scroll"><table class="cod" id="ctab2"></table></div></details>
+</section>
+
+<!-- ========== 10 DOS CASOS ========== -->
+<section class="step p2" id="dos-casos" data-part="2 · El dilema" data-t="Dos casos reals">
+  <span class="kick">El dilema</span>
+  <h2>La mateixa eina, dues reaccions</h2>
+  <p class="lead say">Aquests dos casos són reals. Fan servir la mateixa eina, CRISPR. Però un s'aplaudeix i l'altre va acabar a la presó. Per què?</p>
+  <div class="grid2">
+    <div class="card"><h3>Casgevy · 2023</h3><img class="ph" src="img/globuls-normals-falciformes.jpg" alt="Glòbuls vermells normals i en forma de falç" style="height:170px"><p class="say">Primer medicament fet amb CRISPR. Es treuen cèl·lules mare de la medul·la, s'arreglen al laboratori i es tornen a posar. Aprovat a Europa per a l'anèmia falciforme i la β-talassèmia.</p></div>
+    <div class="card"><h3>Les bessones · 2018</h3><img class="ph" src="img/he-jiankui-cimera-2018.jpg" alt="El científic He Jiankui parlant en una conferència el 2018" style="height:170px"><p class="say">Un científic xinès, He Jiankui, va editar dos embrions. Van néixer dues bessones. Ningú li havia donat permís. Va anar 3 anys a la presó.</p><p style="font-size:13px;color:var(--mute);margin:0">Foto: VOA (Iris Tong) · domini públic · Wikimedia Commons</p></div>
+  </div>
+  <h3>Compara'ls: clica per descobrir</h3>
+  <div class="scroll"><table class="cmp" id="cmp2"></table></div>
+  <div class="idea"><div class="say"><b>Idea clau</b>La diferència no és l'eina. És <b>quines cèl·lules</b> s'editen. Casgevy: cèl·lules del cos, no passa als fills. Bessones: embrió, passa als fills, i elles no ho van poder decidir.</div></div>
+</section>
+
+<!-- ========== 11 PODEM HAURIEM ========== -->
+<section class="step p2" id="podem-hauriem" data-part="2 · El dilema" data-t="Podem? o hauríem?">
+  <span class="kick">El dilema</span>
+  <h2>Podem? o hauríem?</h2>
+  <p class="lead say">Hi ha dues preguntes molt diferents. <b>Podem?</b> La respon la ciència: funciona o no funciona. <b>Hauríem?</b> No la respon la ciència: la decidim entre tots, amb els nostres valors.</p>
+  <div class="grid2" style="margin:10px 0"><div class="card" style="border-color:var(--A)"><h3 style="color:var(--A)">Podem? · Ciència</h3><p class="say" style="margin:0">Què es pot fer. Es comprova amb experiments i dades.</p></div><div class="card" style="border-color:var(--C)"><h3 style="color:var(--C)">Hauríem? · Ètica</h3><p class="say" style="margin:0">Què s'hauria de fer. Es decideix amb valors: salut, llibertat, igualtat, precaució.</p></div></div>
+  <h3>Classifica cada frase</h3>
+  <div id="phq"></div>
+  <p class="fb" id="phfb"></p>
+  <div class="idea doc"><div class="say"><b>Per al debat</b>Si et bloqueges, pots dir: «Això és una pregunta de ciència (què es pot fer)» o «Això és una pregunta d'ètica (què s'hauria de fer)».</div></div>
+</section>
+
+<!-- ========== 12 BALANCA ========== -->
+<section class="step p2" id="balanca" data-part="2 · El dilema" data-t="La balança">
+  <span class="kick">El dilema</span>
+  <h2>La teva balança</h2>
+  <p class="lead say">Llegeix cada argument. Clica els que <b>et convencen</b>. La balança s'inclinarà cap al costat que pesa més per a tu.</p>
+  <div class="fig scale"><svg viewBox="0 0 600 320" style="position:absolute;inset:0;width:100%;height:100%" id="scsvg" aria-label="Balança d'arguments"></svg></div>
+  <p class="fb" id="scfb" style="text-align:center"></p>
+  <div class="grid2"><div><h3 style="color:var(--ok)">A favor d'editar embrions</h3><div id="sc-f"></div></div><div><h3 style="color:var(--no)">En contra</h3><div id="sc-c"></div></div></div>
+  <h3>On poses el límit? Curar o «millorar»</h3>
+  <p class="say">Per a cada cas, digues si editaries un embrió. Això et servirà per al cas nou del debat: i si s'edita per «millorar», no per curar?</p>
+  <div class="meter"></div><div class="z-lab"><span>Curar una malaltia greu</span><span>«Millorar» una persona</span></div>
+  <div class="line5" id="lim"></div>
+  <div class="card" style="margin-top:14px"><h3 style="margin-top:0">La meva postura (Pas 4 del document)</h3>
+    <button class="btn ghost" id="lim-fill">Omple-ho amb les meves respostes</button>
+    <label class="l" for="post_si">Crec que sí quan…</label><textarea id="post_si" data-k="post_si"></textarea>
+    <label class="l" for="post_no">Crec que no quan…</label><textarea id="post_no" data-k="post_no"></textarea>
+    <label class="l" for="post_pq">perquè…</label><textarea id="post_pq" data-k="post_pq"></textarea>
+    <div class="chips" data-for="post_pq"><button class="chip">curar ajuda a la salut, però «millorar» no és necessari</button><button class="chip">l'embrió no pot dir que sí</button><button class="chip">si hi ha un error, passa als fills</button><button class="chip">només els rics s'ho podrien pagar</button></div>
+  </div>
+</section>
+
+<!-- ========== 13 PAS 1 ========== -->
+<section class="step p3" id="pas1" data-part="3 · Preparo el debat" data-t="Pas 1: entenc el problema">
+  <span class="kick">Document del debat · Pas 1</span>
+  <h2>Pas 1: entenc el problema</h2>
+  <p class="lead say">Al document hi ha 6 paraules. Primer, uneix cada paraula amb el que vol dir. Clica una paraula i després la seva explicació.</p>
+  <div class="grid2"><div id="mw" class="line5"></div><div id="md" class="line5"></div></div>
+  <p class="fb" id="mfb"></p>
+  <h3>La pregunta del Pas 1</h3>
+  <p class="say"><b>Amb les teves paraules: qui assumeix el risc quan s'edita un embrió? Ha pogut dir que sí?</b></p>
+  <p class="say">Respon aquestes dues preguntes petites. Et farem la frase.</p>
+  <div class="qrow"><span>Qui té el risc?</span><div class="row" data-k="p1a"><button class="ch" data-v="el nadó que naixerà i també els seus fills i néts">El nadó i els seus fills</button><button class="ch" data-v="el científic">El científic</button></div></div>
+  <div class="qrow"><span>Ha pogut dir que sí?</span><div class="row" data-k="p1b"><button class="ch" data-v="no, perquè encara no ha nascut i no pot donar el seu consentiment">No, encara no ha nascut</button><button class="ch" data-v="sí, ho ha firmat">Sí, ho ha firmat</button></div></div>
+  <p class="fb" id="p1fb"></p>
+  <label class="l" for="p1">La meva resposta (la pots canviar)</label>
+  <textarea id="p1" data-k="p1"></textarea>
+  <div class="idea doc"><div class="say"><b>Al document</b>Copia aquesta frase a la caixa groga del Pas 1. Al final d'aquesta presentació tens totes les respostes juntes per copiar.</div></div>
+</section>
+
+<!-- ========== 14 QUE ES UNA FONT ========== -->
+<section class="step p3" id="que-es-font" data-part="3 · Preparo el debat" data-t="Què és una font?">
+  <span class="kick">Document del debat · Pas 2</span>
+  <h2>Què és una font?</h2>
+  <p class="lead say">Una <b>font</b> és <b>d'on surt una informació</b>. Com l'aigua: tota l'aigua surt d'una font. Tota informació surt d'algú o d'algun lloc.</p>
+  <div class="card"><h3 style="margin-top:0">Imagina això</h3><p class="say">Algú et diu: «Demà no hi ha classe». Te'l creuries? Depèn de <b>qui</b> t'ho diu.</p>
+    <div id="rumor" class="line5"></div><p class="fb" id="rfb"></p></div>
+  <h3>Tipus de fonts</h3>
+  <div class="grid3">
+    <div class="card"><b>Organismes oficials</b><br><span class="say">Hospitals, universitats, l'Agència Europea del Medicament.</span></div>
+    <div class="card"><b>Diaris i ràdios</b><br><span class="say">Notícies amb el nom de qui escriu i d'on treu la informació.</span></div>
+    <div class="card"><b>Xarxes socials</b><br><span class="say">Vídeos i missatges. Sovint no sabem qui ho diu ni d'on ho treu.</span></div>
+  </div>
+  <figure><img class="ph" src="img/diaris.jpg" alt="Molts diaris apilats" style="height:180px"><figcaption>Molta informació, desigual. Foto: Daniel R. Blume · CC BY-SA 2.0 · Wikimedia Commons</figcaption></figure>
+  <div class="idea"><div class="say"><b>Idea clau</b>Abans de creure't una informació, pregunta't: qui ho diu? I com ho sap?</div></div>
+</section>
+
+<!-- ========== 15 SEMAFOR ========== -->
+<section class="step p3" id="semafor" data-part="3 · Preparo el debat" data-t="Semàfor de fonts">
+  <span class="kick">Document del debat · Pas 2</span>
+  <h2>El semàfor de les fonts</h2>
+  <p class="lead say">Per saber si una font és fiable, fes-li 4 preguntes. Són les de la graella de la SA1. El semàfor es posarà de color sol.</p>
+  <div class="grid3" style="margin-bottom:10px"><div class="card"><span class="light verd"><i></i><i></i><i></i></span><p class="say" style="margin:6px 0 0"><b>Verd:</b> me'n fio.</p></div><div class="card"><span class="light groc"><i></i><i></i><i></i></span><p class="say" style="margin:6px 0 0"><b>Groc:</b> dubto. Busco una altra font.</p></div><div class="card"><span class="light vermell"><i></i><i></i><i></i></span><p class="say" style="margin:6px 0 0"><b>Vermell:</b> no me'n fio.</p></div></div>
+  <p style="font-size:14px;color:var(--mute)">Aquestes fonts són exemples per practicar. Les dues primeres s'inspiren en notícies reals; les altres són inventades però típiques.</p>
+  <div id="srcs"></div>
+  <div class="idea doc"><div class="say"><b>Per arribar a l'excel·lent</b>Si al debat algú diu «nadons de disseny», pots dir: «Aquest titular és dubtós: no diu qui l'escriu, vol espantar i no es pot verificar».</div></div>
+</section>
+
+<!-- ========== 16 FONTS REALS ========== -->
+<section class="step p3" id="fonts-reals" data-part="3 · Preparo el debat" data-t="Tria les teves 2 fonts">
+  <span class="kick">Document del debat · Pas 2</span>
+  <h2>Tria les teves 2 fonts</h2>
+  <p class="lead say">Ara tria 2 fonts de veritat per al teu document. Aquí en tens algunes de bones. També pots fer servir la notícia que vas portar a la sessió 1.</p>
+  <div class="grid2">
+    <div class="card"><b>Agència Europea del Medicament (EMA), 2023</b><p class="say" style="margin:4px 0">Explica l'aprovació de Casgevy, el primer medicament amb CRISPR.</p><a href="https://www.ema.europa.eu/en/news/first-gene-editing-therapy-treat-beta-thalassemia-and-severe-sickle-cell-disease" target="_blank" rel="noopener">Obre la notícia (en anglès)</a></div>
+    <div class="card"><b>NPR, ràdio pública dels EUA, 2019</b><p class="say" style="margin:4px 0">Explica la condemna del científic de les bessones.</p><a href="https://www.npr.org/2019/12/30/792340177/chinese-researcher-who-created-gene-edited-babies-sentenced-to-3-years-in-prison" target="_blank" rel="noopener">Obre la notícia (en anglès)</a></div>
+    <div class="card"><b>MIT Technology Review, 2019</b><p class="say" style="margin:4px 0">Revista de ciència i tecnologia. També explica el cas de les bessones.</p><a href="https://www.technologyreview.com/2019/12/30/131061/he-jiankui-sentenced-to-three-years-in-prison-for-crispr-babies/" target="_blank" rel="noopener">Obre l'article (en anglès)</a></div>
+    <div class="card"><b>Wikipedia: «CRISPR gene editing»</b><p class="say" style="margin:4px 0">Bon punt de partida, però l'escriu molta gent: mira les referències del final.</p><a href="https://en.wikipedia.org/wiki/CRISPR_gene_editing" target="_blank" rel="noopener">Obre l'article (en anglès)</a></div>
+  </div>
+  <div class="idea"><div class="say"><b>Truc</b>Si la pàgina és en anglès, fes clic amb el botó dret i tria «Tradueix al català». Llegeix només el títol i el primer paràgraf: és suficient.</div></div>
+  <h3>Omple la graella (taula del Pas 2)</h3>
+  <div class="grid2" id="graella"></div>
+</section>
+
+<!-- ========== 17 ARGUMENTS ========== -->
+<section class="step p3" id="arguments" data-part="3 · Preparo el debat" data-t="Pas 3: arguments">
+  <span class="kick">Document del debat · Pas 3</span>
+  <h2>Pas 3: construeix els teus arguments</h2>
+  <p class="lead say">Un argument és com una torre de 3 peces. Si en falta una, la torre cau.</p>
+  <div class="grid3" style="margin-bottom:12px">
+    <div class="card" style="border-color:var(--A)"><b style="color:var(--A)">1 · Postura</b><br><span class="say">«Crec que…»</span><br><span style="font-size:15px;color:var(--mute)">Què penso.</span></div>
+    <div class="card" style="border-color:var(--C)"><b style="color:var(--C)">2 · Raó</b><br><span class="say">«…perquè…»</span><br><span style="font-size:15px;color:var(--mute)">Per què ho penso.</span></div>
+    <div class="card" style="border-color:var(--ok)"><b style="color:var(--ok)">3 · Prova o valor</b><br><span class="say">«…com mostra…»</span><br><span style="font-size:15px;color:var(--mute)">Una dada, un cas real o un valor.</span></div>
+  </div>
+  <p class="say">Has de fer <b>2 arguments a favor</b> i <b>2 en contra</b>, encara que no hi estiguis d'acord. Així sabràs què et diran els altres. Clica les idees de sota cada caixa per omplir-la, o escriu les teves.</p>
+  <div id="args"></div>
+  <div class="idea"><div class="say"><b>Compte, per a l'excel·lent</b>Casgevy edita cèl·lules del cos, no embrions. Serveix per dir que CRISPR pot curar. Però algú et pot respondre: «Si ja es pot curar sense tocar embrions, per què editar-los?»</div></div>
+</section>
+
+<!-- ========== 18 RESPONDRE ========== -->
+<section class="step p3" id="respondre" data-part="3 · Preparo el debat" data-t="Pas 4: respondre">
+  <span class="kick">Document del debat · Pas 4</span>
+  <h2>Pas 4: aprèn a respondre</h2>
+  <p class="lead say">Al debat, algú dirà una cosa diferent de tu. Per respondre hi ha 3 moviments, sempre en aquest ordre.</p>
+  <div class="grid3"><div class="card"><b>1 · Resumeixo</b><br><span class="say">«Si t'he entès bé, tu dius que…»</span></div><div class="card"><b>2 · Responc a la raó</b><br><span class="say">Mai a la persona. «Hi estic d'acord en… però…»</span></div><div class="card"><b>3 · Matiso o mantinc</b><br><span class="say">«M'has convençut en…» o «Mantinc la meva postura perquè…»</span></div></div>
+  <h3>Practica una conversa</h3>
+  <div class="dlg" id="dlg"></div>
+  <div id="dlgq"></div>
+  <h3>Assajo una resposta (al document)</h3>
+  <label class="l" for="as_arg">Un argument que em poden dir:</label><textarea id="as_arg" data-k="as_arg"></textarea>
+  <div class="chips" data-for="as_arg"><button class="chip">Editar embrions evitaria malalties greus.</button><button class="chip">Els pares han de poder decidir sobre els seus fills.</button><button class="chip">Editar embrions és perillós: CRISPR s'equivoca.</button></div>
+  <label class="l" for="as_resp">Jo respondré:</label><textarea id="as_resp" data-k="as_resp"></textarea>
+  <div class="chips" data-for="as_resp"><button class="chip">Si t'he entès bé, tu dius que </button><button class="chip">Hi estic d'acord en </button><button class="chip">però la teva raó falla quan </button><button class="chip">Mantinc la meva postura perquè </button></div>
+  <label class="l" for="cas_nou">Cas nou: i si s'editen gens per «millorar» una persona, no per curar-la?</label><textarea id="cas_nou" data-k="cas_nou"></textarea>
+  <div class="chips" data-for="cas_nou"><button class="chip">Crec que no, perquè «millorar» no és curar i podria crear desigualtat.</button><button class="chip">Crec que depèn: </button></div>
+  <h3>Frases per quan et bloquegis</h3>
+  <div class="line5" id="block"></div>
+  <h3>Tria com vols assajar</h3>
+  <div id="assaig"></div>
+</section>
+
+<!-- ========== 19 A PUNT ========== -->
+<section class="step p3" id="a-punt" data-part="3 · Preparo el debat" data-t="Estic a punt?">
+  <span class="kick">Document del debat</span>
+  <h2>Estic a punt?</h2>
+  <p class="lead say">Marca el que ja saps fer. Si alguna cosa no la tens, clica «Torna-hi» i et portarà a la pàgina on s'explica.</p>
+  <div id="ready"></div>
+  <h3>El meu objectiu per al debat</h3>
+  <p class="say">La cosa que vull fer millor és la número:</p>
+  <div class="row" data-k="obj"><button class="ch" data-v="1">1 · Conceptes</button><button class="ch" data-v="2">2 · Argument</button><button class="ch" data-v="3">3 · Respondre</button><button class="ch" data-v="4">4 · Fonts</button></div>
+  <label class="l" for="obj_fare">Per aconseguir-ho, faré:</label><textarea id="obj_fare" data-k="obj_fare"></textarea>
+  <div class="chips" data-for="obj_fare"><button class="chip">Diré sempre de quina font surt cada dada.</button><button class="chip">Repetiré el que diu l'altre abans de respondre.</button><button class="chip">Faré servir «Crec que… perquè… com mostra…».</button></div>
+  <div class="idea"><div class="say"><b>Recorda</b>No s'avalua si estàs a favor o en contra, ni si guanyes. Es mira què dius, com ho raones, com respons i d'on treus les dades.</div></div>
+</section>
+
+<!-- ========== 20 RESUM ========== -->
+<section class="step p3" id="resum" data-part="3 · Preparo el debat" data-t="El meu full resum">
+  <span class="kick">Final</span>
+  <h2>El meu full resum</h2>
+  <p class="lead say">Aquí tens totes les teves respostes, ordenades com al document del debat. Copia cada part i enganxa-la a la seva caixa groga.</p>
+  <div class="row" style="margin-bottom:12px"><button class="btn" id="copyall">Copia-ho tot</button></div>
+  <div id="sum"></div>
+  <p style="font-size:15px;color:var(--mute)">El que surt <em style="color:var(--no);font-style:normal">en vermell</em> encara està buit: torna a la pàgina i omple-ho.</p>
+  <div class="idea"><div class="say"><b>Molt bé!</b>Ja tens el document preparat. El dia del debat, porta'l obert a l'ordinador. Respira, escolta i digues «Crec que… perquè… com mostra…».</div></div>
+  <div class="credits"><img src="img/logo-temple.png" alt=""><div>Temple Obert · IE Temple · Biologia i Geologia 4t ESO. Material amb llicència CC BY-NC-SA. Fotos de Wikimedia Commons, amb els autors i llicències indicats a cada imatge. Dades de Casgevy: Agència Europea del Medicament (2023). Presentació per a SA3 «El codi de la vida», 4t ESO.</div></div>
+</section>
+
+</main>
+</div>
+<div class="nav"><button class="btn ghost" id="prev">← Enrere</button><button class="btn" id="next">Endavant →</button></div>
+<div class="pop" id="pop" role="dialog"></div>
+<div class="toast" id="toast"></div>
+<textarea id="cpbuf" style="position:fixed;left:-9999px;top:0" aria-hidden="true" tabindex="-1"></textarea>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- state ---------- */
+let S={f:{},done:{},fs:19};
+try{const r=localStorage.getItem('crispr-dil');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+if(window.claude?.hot?.data&&window.claude.hot.data.f)S=Object.assign(S,window.claude.hot.data);
+window.claude?.hot?.snapshot?.(()=>S);
+const save=()=>{try{localStorage.setItem('crispr-dil',JSON.stringify(S))}catch(e){}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)};
+document.documentElement.style.setProperty('--fs',S.fs+'px');
+$('#fsp').onclick=()=>{S.fs=Math.min(26,S.fs+1);document.documentElement.style.setProperty('--fs',S.fs+'px');save()};
+$('#fsm').onclick=()=>{S.fs=Math.max(16,S.fs-1);document.documentElement.style.setProperty('--fs',S.fs+'px');save()};
+/* ---------- speech ---------- */
+/* ---------- glossary ---------- */
+const GL={ADN:'Molècula que guarda la informació dels éssers vius. És com un llibre de receptes.',gen:'Un tros d\'ADN amb la recepta d\'una proteïna.',ARNm:'Una còpia d\'un gen que surt del nucli per anar a fabricar la proteïna.',codó:'Un grup de 3 lletres de l\'ARNm. Cada codó vol dir un aminoàcid.',aminoàcid:'Una peça petita. Moltes peces juntes fan una proteïna, com les perles d\'un collaret.',mutació:'Un canvi en les lletres de l\'ADN. Com una errada en una recepta.',hemoglobina:'La proteïna dels glòbuls vermells que porta l\'oxigen per tot el cos.',embrió:'Les primeres fases d\'un ésser humà, abans de néixer.',gàmetes:'Els òvuls i els espermatozoides.',consentiment:'Dir «sí» havent entès els riscos.',CRISPR:'Eina que busca un lloc concret de l\'ADN, el talla i permet canviar-lo.',germinal:'Mutació a totes les cèl·lules. Passa als fills.',somàtica:'Mutació només en una part del cos. No passa als fills.'};
+const pop=$('#pop');
+document.addEventListener('click',e=>{const w=e.target.closest('.w');if(!w){if(!e.target.closest('#pop'))pop.style.display='none';return}
+  const k=w.dataset.g||w.textContent;const d=GL[k]||GL[w.textContent]||'';pop.innerHTML=`<b>${esc(w.textContent)}</b>${esc(d)}`;
+  pop.style.display='block';const r=w.getBoundingClientRect();
+  pop.style.left=Math.max(8,Math.min(innerWidth-330,r.left))+'px';pop.style.top=(r.bottom+8+pop.offsetHeight>innerHeight?r.top-pop.offsetHeight-8:r.bottom+8)+'px'});
+/* ---------- fields ---------- */
+function bindFields(root){
+  root.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;
+    if(el.matches('textarea,input')){if(S.f[k]!=null)el.value=S.f[k];el.addEventListener('input',()=>{S.f[k]=el.value;save()})}
+    else{const sync=()=>el.querySelectorAll('.ch').forEach(b=>b.classList.toggle('on',b.dataset.v===S.f[k]));sync();
+      el.querySelectorAll('.ch').forEach(b=>b.addEventListener('click',()=>{S.f[k]=b.dataset.v;sync();save();el.dispatchEvent(new Event('pick'))}))}})
+  root.querySelectorAll('.chips[data-for]').forEach(c=>c.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(c.dataset.for);addText(t,b.textContent)})))
+}
+function addText(t,x){const v=t.value.trim();t.value=v?(v+(/[.!?]$/.test(v)?' ':' ')+x):x;t.dispatchEvent(new Event('input'));t.focus()}
+bindFields(document);
+/* ---------- codon table ---------- */
+const B='UCAG',AA='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG';
+const N3={F:'Phe',L:'Leu',S:'Ser',Y:'Tyr','*':'STOP',C:'Cys',W:'Trp',P:'Pro',H:'His',Q:'Gln',R:'Arg',I:'Ile',M:'Met',T:'Thr',N:'Asn',K:'Lys',V:'Val',A:'Ala',D:'Asp',E:'Glu',G:'Gly'};
+const tr=c=>N3[AA[16*B.indexOf(c[0])+4*B.indexOf(c[1])+B.indexOf(c[2])]];
+const comp={A:'U',T:'A',C:'G',G:'C'};
+function codTable(el){let h='<tr><th>1a · 2a</th>'+[...B].map(b=>`<th data-c2="${b}">${b}</th>`).join('')+'</tr>';
+  for(const a of B){h+=`<tr><th data-c1="${a}">${a}</th>`;for(const b of B){h+='<td>'+[...B].map(c=>`<span class="x" data-c="${a+b+c}">${a+b+c} ${tr(a+b+c)}</span>`).join('')+'</td>'}h+='</tr>'}el.innerHTML=h}
+codTable($('#ctab'));codTable($('#ctab2'));
+const tile=(l,extra='')=>`<span class="tile t${l} ${extra}">${l}</span>`;
+/* ---------- router ---------- */
+const steps=$$('.step');const ids=steps.map(s=>s.id);let cur=0;const inits={};
+let lastPart='';$('#rail').innerHTML=steps.map((s,i)=>{let h='';if(s.dataset.part!==lastPart){lastPart=s.dataset.part;h=`<h4>${esc(lastPart)}</h4>`}return h+`<button data-i="${i}"><span class="dot">${i}</span>${esc(s.dataset.t)}</button>`}).join('');
+$$('#rail button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+function go(i,push=true){i=Math.max(0,Math.min(steps.length-1,i));S.done[ids[cur]]=1;cur=i;steps.forEach((s,j)=>s.classList.toggle('on',j===i));
+  $$('#rail button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',!!S.done[ids[j]]&&j!==i)});
+  $('#rail button.on')?.scrollIntoView({block:'nearest',inline:'center'});
+  $('#prog').style.width=(100*i/(steps.length-1))+'%';$('#prev').disabled=i===0;$('#next').textContent=i===steps.length-1?'Fet!':'Endavant →';
+  if(push&&location.hash!=='#'+ids[i])history.replaceState(null,'','#'+ids[i]);
+  window.scrollTo({top:0});pop.style.display='none';
+  const f=inits[ids[i]];if(f&&!f.done){f.done=1;f()}if(ids[i]==='resum')renderSum();if(ids[i]==='a-punt')renderReady();save()}
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+$$('[data-go=next]').forEach(b=>b.onclick=()=>go(cur+1));
+document.addEventListener('keydown',e=>{if(e.target.matches('textarea,input'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+addEventListener('hashchange',()=>{const i=ids.indexOf(location.hash.slice(1));if(i>=0&&i!==cur)go(i,false)});
+/* ---------- 1 zoom ---------- */
+inits['on-es-adn']=()=>{
+  const T=['Comencem per una persona. Amb un bastonet de cotó, la infermera frega l\'interior de la galta i s\'hi enganxen cèl·lules. El cercle taronja et diu on farem zoom.','Al microscopi veiem les cèl·lules de la galta, tenyides de blau. Cada una té un punt més fosc: el nucli. El teu cos té uns 30 bilions de cèl·lules!','Aquí el nucli és el tros de color blau. A dins hi ha l\'ADN, guardat com en una caixa forta.','Quan la cèl·lula es divideix, l\'ADN s\'enrotlla molt i es veuen els cromosomes. Aquesta foto és real: són els 46 cromosomes d\'una persona.','Si desenrotlles un cromosoma, hi trobes l\'ADN: una escala que gira. És massa petit per fotografiar-lo: això és un model fet amb ordinador (cada bola és un àtom). L\'ADN s\'escriu amb 4 lletres: A, T, C i G.'];
+  const sv=$$('#zoom .zs');const set=z=>{sv.forEach((s,i)=>{s.classList.toggle('on',i===z);s.classList.toggle('past',i<z)});$('#ztxt').innerHTML='<b>Nivell '+(z+1)+' de 5</b>'+esc(T[z]);$('#zr').value=z;$$('#zl button').forEach(b=>b.classList.toggle('on',+b.dataset.z===z))};
+  $('#zr').oninput=e=>set(+e.target.value);$$('#zl button').forEach(b=>b.onclick=()=>set(+b.dataset.z));set(0)};
+/* ---------- 2 helix ---------- */
+inits['adn-3d']=()=>{
+  const box=$('#helix');
+  if(!window.THREE){box.insertAdjacentHTML('beforeend','<p style="padding:20px">No s\'ha pogut carregar el 3D. Mira l\'escala de la pàgina anterior: és el mateix, però pla.</p>');}
+  else{
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));box.appendChild(R.domElement);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);cam.position.set(0,0,17);
+  sc.add(new THREE.AmbientLight(0xffffff,.55));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(5,8,10);sc.add(dl);
+  const g=new THREE.Group();sc.add(g);const N=26,r=2.2,col={A:0x2a66e0,T:0xf0a020,C:0xd43a76,G:0x0e9a6b},pr={A:'T',T:'A',C:'G',G:'C'};
+  const seq='ATGCGTACCATGGATCCGTAGCTAGC';const sg=new THREE.SphereGeometry(.34,20,14),cg=new THREE.CylinderGeometry(.16,.16,1,12),bm=new THREE.MeshStandardMaterial({color:0x7c3aed,roughness:.4});
+  const parts=[];for(let i=0;i<N;i++){const a=seq[i%seq.length],b=pr[a];const s1=new THREE.Mesh(sg,bm),s2=new THREE.Mesh(sg,bm),c1=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:col[a],roughness:.5})),c2=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:col[b],roughness:.5}));g.add(s1,s2,c1,c2);parts.push([s1,s2,c1,c2])}
+  const up=new THREE.Vector3(0,1,0);let tw=1;
+  function lay(){for(let i=0;i<N;i++){const a=i*.6*tw,y=(i-N/2)*.5,p1=new THREE.Vector3(r*Math.cos(a),y,r*Math.sin(a)),p2=p1.clone().multiply(new THREE.Vector3(-1,1,-1)),c=new THREE.Vector3(0,y,0);const [s1,s2,c1,c2]=parts[i];s1.position.copy(p1);s2.position.copy(p2);
+    [[c1,p1],[c2,p2]].forEach(([m,p])=>{m.position.copy(p).add(c).multiplyScalar(.5);m.scale.set(1,r,1);m.quaternion.setFromUnitVectors(up,p.clone().sub(c).normalize())})}}
+  lay();g.rotation.z=.25;
+  let drag=false,px=0,py=0,vy=.006,idle=0;
+  box.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;box.setPointerCapture(e.pointerId);box.style.cursor='grabbing'});
+  box.addEventListener('pointermove',e=>{if(!drag)return;g.rotation.y+=(e.clientX-px)*.01;g.rotation.x+=(e.clientY-py)*.006;px=e.clientX;py=e.clientY;idle=0});
+  box.addEventListener('pointerup',()=>{drag=false;box.style.cursor='grab'});
+  $('#tw').oninput=e=>{tw=e.target.value/100;lay()};
+  const ro=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(box);
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function loop(){requestAnimationFrame(loop);if(!box.offsetParent)return;if(!drag&&!rm){idle++;if(idle>60)g.rotation.y+=vy}R.render(sc,cam)})();}
+  const L='ATCG',P={A:'T',T:'A',C:'G',G:'C'};let sc=0,n=0,q='A';
+  $('#pbtn').innerHTML=[...L].map(l=>`<button class="tile t${l}" data-l="${l}" style="cursor:pointer;width:56px;height:56px">${l}</button>`).join('');
+  const nq=()=>{q=L[Math.floor(Math.random()*4)];$('#pq').textContent=q;$('#pq').className='tile t'+q;$('#pq').style.cssText='width:64px;height:70px;font-size:34px'};nq();
+  $$('#pbtn button').forEach(b=>b.onclick=()=>{if(n>=6)return;const ok=b.dataset.l===P[q];n++;if(ok)sc++;$('#psc').textContent=sc;
+    $('#pfb').className='fb '+(ok?'ok':'ko');$('#pfb').textContent=ok?`Molt bé! ${q} va amb ${P[q]}.`:`Gairebé. ${q} va amb ${P[q]}.`;
+    if(n>=6){$('#pfb').textContent+=` Has acabat: ${sc} de 6.`+(sc>=5?' Ets una crack!':' Torna a mirar: A-T i C-G.')}else setTimeout(nq,900)})};
+/* ---------- 3 book ---------- */
+inits['receptes']=()=>{
+  const I={book:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-5a3 3 0 0 0-3 3"/>',page:'<path d="M14 3H6v18h12V7zM8 11h8M8 15h6"/>',copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h9"/>',chef:'<path d="M6 13a4 4 0 1 1 2-7.5 4 4 0 0 1 8 0A4 4 0 1 1 18 13v7H6z"/>',dish:'<path d="M3 15h18M5 15a7 7 0 0 1 14 0M12 6V4M2 19h20"/>'};
+  const C=[['book','El llibre de receptes','ADN','Totes les receptes del cos, guardades al nucli.'],['page','Una recepta','Un gen','Un tros d\'ADN amb les instruccions per fer una cosa.'],['copy','La fotocòpia de la recepta','ARNm','Com que el llibre no pot sortir del nucli, se\'n fa una còpia.'],['chef','El cuiner','El ribosoma','Llegeix la còpia i fa el plat.'],['dish','El plat cuinat','Una proteïna','La peça que fa la feina: per exemple, portar oxigen.']];
+  $('#book').innerHTML=C.map(c=>`<button class="bk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[c[0]]}</svg><span class="k">${c[1]}</span><span class="r">= ${c[2]}</span><span class="k r" style="font-size:15px">${c[3]}</span></button>`).join('');
+  $$('#book .bk').forEach((b,i)=>b.onclick=()=>b.classList.add('on'))};
+/* ---------- 4 transcription ---------- */
+inits['adn-arnm']=()=>{
+  const D='TACCCGAAAATT';let k=0;
+  const draw=()=>{$('#tx-grid').innerHTML='<span class="cn"></span><span class="cl">ADN</span><span class="cl">ARNm<small>el fas tu</small></span>'+[0,1,2,3].map(c=>'<span class="cn">Codó '+(c+1)+'</span><span class="trip">'+[...D.slice(c*3,c*3+3)].map(l=>tile(l)).join('')+'</span><span class="trip">'+[0,1,2].map(j=>{const i=c*3+j;return i<k?tile(comp[D[i]]):`<span class="tile tq">${i===k?'?':''}</span>`}).join('')+'</span>').join('')};
+  $('#tx-pal').innerHTML=['A','U','C','G'].map(l=>`<button class="tile t${l}" data-l="${l}" style="cursor:pointer;width:60px;height:60px">${l}</button>`).join('');
+  $$('#tx-pal button').forEach(b=>b.onclick=()=>{if(k>=D.length)return;const want=comp[D[k]];const fb=$('#tx-fb');
+    if(b.dataset.l===want){k++;fb.className='fb ok';fb.textContent=k>=D.length?'Fantàstic! L\'ARNm és AUG GGC UUU UAA. Ara ja el podem traduir.':'Correcte!';draw()}
+    else{fb.className='fb ko';fb.textContent=`Gairebé. Davant de ${D[k]} va ${want}.`+(D[k]==='A'?' Recorda: a l\'ARN no hi ha T, hi ha U.':'');b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400)}});
+  $('#tx-reset').onclick=()=>{k=0;$('#tx-fb').textContent='';draw()};draw()};
+/* ---------- 5 codon picker ---------- */
+inits['codi']=()=>{
+  const c=['A','U','G'];
+  $('#cpick').innerHTML=[0,1,2].map(p=>`<div class="row" style="gap:4px;margin:4px 0"><span style="width:70px;font-size:15px;color:var(--mute)">${p+1}a lletra</span>`+[...B].map(l=>`<button class="tile t${l}" data-p="${p}" data-l="${l}" style="cursor:pointer;width:46px;height:46px;font-size:20px">${l}</button>`).join('')+'</div>').join('');
+  const hl=()=>{const t=$('#ctab');t.querySelectorAll('.hr,.hit').forEach(e=>e.classList.remove('hr','hit'));
+    $$('#cpick button').forEach(b=>b.style.outline=c[b.dataset.p]===b.dataset.l?'4px solid var(--ink)':'none');
+    t.querySelector(`[data-c1="${c[0]}"]`).classList.add('hr');setTimeout(()=>t.querySelector(`[data-c2="${c[1]}"]`).classList.add('hr'),250);
+    setTimeout(()=>{t.querySelector(`[data-c="${c.join('')}"]`).classList.add('hit');$('#cres').textContent=c.join('')+' → '+tr(c.join(''))},500)};
+  $$('#cpick button').forEach(b=>b.onclick=()=>{c[b.dataset.p]=b.dataset.l;hl()});hl();
+  const Q=[['AUG',['Met','Leu','Val']],['GGC',['Ala','Gly','Arg']],['UUU',['Phe','Leu','Ser']],['UAA',['STOP','Tyr','Gln']]];
+  $('#trq').innerHTML=Q.map((q,i)=>`<div class="qrow"><span>${[...q[0]].map(l=>tile(l)).join('')}</span><div class="row" data-q="${i}">${q[1].slice().sort().map(o=>`<button class="ch" data-o="${o}">${o}</button>`).join('')}</div></div>`).join('');
+  let got=0;$$('#trq .row').forEach(r=>r.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const q=Q[r.dataset.q];if(r.dataset.ok)return;
+    if(b.dataset.o===tr(q[0])){b.classList.add('good');r.dataset.ok=1;got++;$('#trfb').className='fb ok';$('#trfb').textContent=got===4?'Perfecte! Met – Gly – Phe – STOP. La proteïna té 3 peces i s\'acaba al STOP.':'Correcte!'}
+    else{b.classList.add('bad');$('#trfb').className='fb ko';$('#trfb').textContent=`Mira la taula: 1a lletra ${q[0][0]} a l'esquerra, 2a ${q[0][1]} a dalt, 3a ${q[0][2]} dins.`;setTimeout(()=>b.classList.remove('bad'),500)}}))};
+/* ---------- 6 mutation playground ---------- */
+inits['mutacio']=()=>{
+  const OR='TACCTCAAACCGATT';let D=OR.split('');const g={chg:0,stop:0,sil:0};
+  const G=[['chg','Un aminoàcid diferent (pista: prova al 2n codó)'],['stop','Un STOP abans d\'hora (pista: canvia la 1a lletra del 2n codó)'],['sil','Una mutació que no canvia res (pista: l\'última lletra d\'un codó)']];
+  function draw(){
+    const rna=D.map(l=>comp[l]).join(''),orna=[...OR].map(l=>comp[l]).join('');const cods=[0,1,2,3,4].map(i=>rna.slice(i*3,i*3+3)),oc=[0,1,2,3,4].map(i=>orna.slice(i*3,i*3+3));
+    let aa=[],stopped=false,start=cods[0]==='AUG';const oa=oc.map(tr);
+    cods.forEach((c,i)=>{if(stopped){aa.push(null);return}const a=tr(c);aa.push(a);if(a==='STOP')stopped=true});
+    const dn=c=>'<span class="trip">'+[0,1,2].map(j=>{const i=c*3+j;return `<button class="tile t${D[i]}" data-i="${i}" style="cursor:pointer;${D[i]!==OR[i]?'outline:4px solid var(--cut);outline-offset:2px':''}">${D[i]}</button>`}).join('')+'</span>';
+    $('#mu-grid').innerHTML='<span class="cn"></span><span class="cl">ADN</span><span class="cl">ARNm</span><span class="cl">Aminoàcid</span>'+cods.map((c,i)=>'<span class="cn">Codó '+(i+1)+'</span>'+dn(i)+'<span class="trip">'+[...c].map(l=>tile(l)).join('')+'</span>'+(aa[i]?`<span class="aa ${aa[i]==='STOP'?'stop':''} ${aa[i]!==oa[i]?'chg':''}">${aa[i]}</span>`:'<span class="aa" style="opacity:.3">—</span>')).join('');
+    const full=4;let n=aa.indexOf('STOP');if(n<0)n=5;const changed=aa.some((a,i)=>a&&a!=='STOP'&&a!==oa[i]);
+    $('#mu-prot').innerHTML=start?[0,1,2,3].map(i=>i<n?`<i class="${aa[i]!==oa[i]?'chg':''}"></i>`:'<i class="gone"></i>').join(''):'<i class="gone"></i><i class="gone"></i><i class="gone"></i><i class="gone"></i>';
+    const fb=$('#mu-fb');const mut=D.join('')!==OR;
+    if(!mut){fb.className='fb';fb.textContent='Recepta sana: Met – Glu – Phe – Gly – STOP. La proteïna surt bé.'}
+    else if(!start){fb.className='fb ko';fb.textContent='Has trencat l\'inici (AUG). Sense inici, la proteïna no es fabrica.'}
+    else if(n<4){fb.className='fb ko';fb.textContent='STOP abans d\'hora! La proteïna surt curta i no funciona.';g.stop=1}
+    else if(changed){fb.className='fb ko';fb.textContent='Un aminoàcid ha canviat. La proteïna és sencera, però té una peça diferent i pot funcionar malament.';g.chg=1}
+    else{fb.className='fb ok';fb.textContent='Mutació silenciosa: la lletra ha canviat, però l\'aminoàcid és el mateix. La proteïna surt bé!';g.sil=1}
+    $('#mu-goals').innerHTML=G.map(x=>`<div class="goal ${g[x[0]]?'ok':''}"><i>${g[x[0]]?'✓':''}</i>${x[1]}</div>`).join('');
+    $$('#mu-grid button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,o='ATCG';D[i]=o[(o.indexOf(D[i])+1)%4];draw()})}
+  $('#mu-reset').onclick=()=>{D=OR.split('');draw()};draw()};
+/* ---------- 7 somatic / germinal ---------- */
+inits['somatica-germinal']=()=>{
+  const H=[{x:150,y:62,c:'#f0a020',n:'Pell de la cara (el sol)',t:'som'},{x:132,y:140,c:'#d43a76',n:'Pulmó (el tabac)',t:'som'},{x:150,y:215,c:'#7b4dff',n:'Òvul o espermatozoide',t:'ger'},{x:235,y:300,c:'#0e9a6b',n:'Embrió d\'una cèl·lula',t:'ger'}];
+  const sk='#f2b48a';
+  $('#bodysvg').innerHTML=`<circle cx="150" cy="58" r="36" fill="${sk}"/><rect x="104" y="100" width="92" height="140" rx="40" fill="#2a66e0"/><rect x="112" y="225" width="32" height="120" rx="15" fill="#2E4A9E"/><rect x="156" y="225" width="32" height="120" rx="15" fill="#2E4A9E"/><rect x="70" y="108" width="28" height="110" rx="13" fill="${sk}" transform="rotate(10 84 108)"/><rect x="202" y="108" width="28" height="110" rx="13" fill="${sk}" transform="rotate(-10 216 108)"/><circle cx="235" cy="300" r="26" fill="#e9fff4" stroke="#0e9a6b" stroke-width="3"/>`+H.map((h,i)=>`<g class="hotspot" data-i="${i}" tabindex="0" role="button" aria-label="${h.n}"><circle cx="${h.x}" cy="${h.y}" r="13" fill="${h.c}" stroke="#fff" stroke-width="4"/></g>`).join('');
+  const person=(x,y,s,id)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cy="-46" r="22" fill="${sk}"/><rect x="-28" y="-22" width="56" height="80" rx="24" fill="#2a66e0"/><circle id="${id}" cx="0" cy="10" r="0" fill="#ff5a43"/></g>`;
+  $('#famsvg').innerHTML=`<text x="150" y="30" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Pare o mare</text>`+person(150,120,1,'m0')+`<path d="M150 190 V215 M80 215 H220 M80 215 V240 M220 215 V240" stroke="currentColor" stroke-width="3" fill="none"/>`+person(80,300,.8,'m1')+person(220,300,.8,'m2')+`<text x="150" y="372" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">Fills</text>`;
+  const pick=i=>{const h=H[i];$$('#bodysvg .hotspot').forEach((g,j)=>g.classList.toggle('on',j===i));const ger=h.t==='ger';
+    const dot=(id,r,d)=>{const e=document.getElementById(id);e.setAttribute('r',0);setTimeout(()=>e.setAttribute('r',r),d)};
+    dot('m0',14,100);['m1','m2'].forEach(id=>{const e=document.getElementById(id);e.setAttribute('r',0);if(ger)setTimeout(()=>e.setAttribute('r',14),700)});
+    $('#sgtxt').innerHTML=`<b>${esc(h.n)}</b>`+(ger?'Mutació <b>GERMINAL</b>. Com que comença en un òvul, un espermatozoide o un embrió, arriba a totes les cèl·lules. <b>SÍ passa als fills</b>.':'Mutació <b>SOMÀTICA</b>. Només és en aquella part del cos. <b>NO passa als fills</b>: els fills es fan amb òvuls i espermatozoides, no amb pell o pulmó.')};
+  $$('#bodysvg .hotspot').forEach(g=>{g.onclick=()=>pick(+g.dataset.i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(+g.dataset.i)}}});
+  quiz('#sgq',[['Una mutació a la pell per culpa del sol.',['Somàtica','Germinal'],0],['Una mutació que és a la sang, a la saliva i a la pell.',['Somàtica','Germinal'],1],['Una mutació a l\'embrió passa als fills?',['Sí','No'],0],['Un melanoma de l\'avi passa als seus fills?',['Sí','No'],1]])};
+function quiz(sel,Q,done){const el=$(sel);el.innerHTML=Q.map((q,i)=>`<div class="qrow"><span class="say">${esc(q[0])}</span><div class="row" data-i="${i}">${q[1].map((o,j)=>`<button class="ch" data-j="${j}">${esc(o)}</button>`).join('')}</div></div><p class="fb" data-fb="${i}"></p>`).join('');
+  el.querySelectorAll('.row[data-i]').forEach(r=>r.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const q=Q[r.dataset.i],fb=el.querySelector(`[data-fb="${r.dataset.i}"]`);
+    r.querySelectorAll('.ch').forEach(x=>x.classList.remove('good','bad'));if(+b.dataset.j===q[2]){b.classList.add('good');fb.className='fb ok';fb.textContent=q[3]||'Correcte!';done&&done(r.dataset.i)}else{b.classList.add('bad');fb.className='fb ko';fb.textContent=q[4]||'Torna-hi. Llegeix la pista de dalt.'}}))}
+/* ---------- 8 CRISPR ---------- */
+inits['crispr']=()=>{
+  const top='GATCCATGAGTTACGA',bot=[...top].map(l=>({A:'T',T:'A',C:'G',G:'C'})[l]).join('');const bad=8,col={A:'#2a66e0',T:'#f0a020',C:'#d43a76',G:'#0e9a6b'};const w=44,x0=48;
+  let s='<defs><filter id="sh"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity=".25"/></filter></defs>';
+  const strand=(seq,y,cls)=>[...seq].map((l,i)=>`<g class="${cls} b${i}"><rect x="${x0+i*w}" y="${y}" width="${w-4}" height="40" rx="8" fill="${i===bad&&cls==='t'?'#ff5a43':col[l]}"/><text x="${x0+i*w+20}" y="${y+28}" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${l}</text></g>`).join('');
+  s+=`<g class="mv" id="cL">${strand(top.slice(0,0),0,'')}</g>`;
+  s+=`<g id="dnaL" class="mv">`+strand(top,130,'t').split('</g>').slice(0,bad).join('</g>')+'</g>'+strand(bot,172,'b').split('</g>').slice(0,bad).join('</g>')+'</g></g>';
+  s+=`<g id="dnaR" class="mv">`+strand(top,130,'t').split('</g>').slice(bad,16).join('</g>')+'</g>'+strand(bot,172,'b').split('</g>').slice(bad,16).join('</g>')+'</g></g>';
+  s+=`<g id="fix" style="opacity:0;transition:opacity .8s"><rect x="${x0+bad*w}" y="130" width="${w-4}" height="40" rx="8" fill="#0e9a6b" stroke="#fff" stroke-width="3"/><text x="${x0+bad*w+20}" y="158" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">G</text></g>`;
+  s+=`<g id="cas" class="mv" style="transform:translateX(-260px)"><g filter="url(#sh)"><path d="M0 90 q-30 0 -30 40 v80 q0 40 30 40 h150 q30 0 30 -40 v-80 q0 -40 -30 -40z" fill="#7b4dff" opacity=".28"/></g><rect x="10" y="98" width="130" height="24" rx="12" fill="#d43a76"/><text x="75" y="115" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">guia</text><g id="sc" style="transition:transform .5s;transform-origin:75px 250px;transform-box:view-box"><path d="M60 268 L75 222 L90 268" fill="none" stroke="#4a3f3f" stroke-width="6" stroke-linecap="round"/><circle cx="56" cy="278" r="12" fill="none" stroke="#4a3f3f" stroke-width="5"/><circle cx="94" cy="278" r="12" fill="none" stroke="#4a3f3f" stroke-width="5"/></g><text x="75" y="80" text-anchor="middle" font-size="15" font-weight="600" fill="currentColor">tisora (Cas9)</text></g>`;
+  $('#crsvg').innerHTML=s;
+  const T=['L\'ADN té una errada (la lletra vermella). Prem «Pas següent».','1. Busca: la guia té unes lletres que encaixen amb el lloc de l\'errada. Va mirant tot l\'ADN.','2. Troba: la guia ha trobat les lletres que encaixen. Ha arribat al lloc exacte.','3. Talla: la tisora talla l\'ADN just en aquell lloc.','4. S\'arregla: la cèl·lula repara el tall. Ara hi ha la lletra bona (verda). L\'errada ha desaparegut!'];
+  let k=0;const cas=$('#cas');const tgt=x0+bad*w-75+20;
+  const set=n=>{k=n;$$('#cr-steps span').forEach((e,i)=>e.classList.toggle('on',i===k-1));$('#cr-txt').textContent=T[k];
+    const L=$('#dnaL'),R=$('#dnaR');$('#fix').style.opacity=0;L.style.transform=R.style.transform='';$('#sc').style.transform='';
+    if(k===0)cas.style.transform='translateX(-260px)';if(k===1)cas.style.transform=`translateX(${x0}px)`;if(k===2)cas.style.transform=`translateX(${tgt}px)`;
+    if(k===3){cas.style.transform=`translateX(${tgt}px)`;$('#sc').style.transform='scaleX(.5)';L.style.transform='translateX(-24px)';R.style.transform='translateX(24px)'}
+    if(k===4){cas.style.transform='translateX(900px)';$('#fix').style.opacity=1}};
+  set(0);$('#cr-go').onclick=()=>set((k+1)%5);$('#cr-reset').onclick=()=>set(0);
+  $('#cr-off').onclick=()=>{set(0);setTimeout(()=>{cas.style.transform=`translateX(${x0+2*w-55}px)`;$('#dnaL').style.transform='translateX(-10px)';$('#cr-txt').innerHTML='<b>Efecte fora de diana.</b> De vegades la guia s\'equivoca i la tisora talla en un lloc que no tocava. Pot crear una errada nova. Per això encara és perillós editar embrions: l\'error passaria als fills.';},50)}};
+/* ---------- 9 exam training ---------- */
+inits['entrena-prova']=()=>{
+  quiz('#ep1',[['ADN sa: CTC. Quin és l\'ARNm sa?',['GAG','CUC'],0,'Correcte: C→G, T→A, C→G.','Recorda: C passa a G i T passa a A.'],['ADN d\'en Pol: CAC. Quin és el seu ARNm?',['GTG','GUG'],1,'Molt bé: a l\'ARN no hi ha T, hi ha U.','Compte: a l\'ARN no hi ha T.'],['Busca a la taula. GAG vol dir…',['Glu','Val'],0,'Correcte: G a l\'esquerra, A a dalt, G dins → Glu.'],['I GUG vol dir…',['Val','Glu'],0,'Correcte: GUG → Val.'],['Què li passa a la proteïna d\'en Pol?',['Té un aminoàcid diferent','S\'acaba abans d\'hora'],0,'Exacte: és sencera, però amb Val en lloc de Glu. Per això els glòbuls fan forma de falç.','No hi ha cap STOP: mira què ha canviat.']]);
+  quiz('#ep2',[['La mutació d\'en Pol és a tot arreu. És…',['Germinal','Somàtica'],0],['La mutació de l\'àvia només és al tumor. És…',['Germinal','Somàtica'],1],['Pot passar als fills la mutació de l\'àvia?',['Sí','No'],1,'Correcte: no és als òvuls, només al pulmó.']]);
+  quiz('#ep3',[['En Pol ja té 10 anys. Quina opció el pot ajudar?',['Opció B','Opció C'],0,'Correcte: en Pol ja ha nascut. L\'opció C només es pot fer abans de néixer.','En Pol ja ha nascut: ja no és un embrió.'],['Per què?',['Arregla les cèl·lules mare que fabriquen la sang','Arregla tots els òvuls'],0,'Exacte: les cèl·lules mare de la medul·la fabriquen els glòbuls vermells.'],['Si en Pol es cura amb l\'opció B, els seus fills naixeran segur sans?',['Sí','No'],1,'Correcte! L\'opció B és somàtica: no canvia els espermatozoides. Pot passar la mutació als fills.','Pensa: l\'opció B canvia la sang, no els espermatozoides.']]);
+  const F=[['gen','Tros d\'ADN amb la recepta d\'una proteïna'],['codó','Grup de 3 lletres = 1 aminoàcid'],['ARNm','Còpia del gen que surt del nucli'],['mutació','Canvi en les lletres de l\'ADN'],['germinal','A totes les cèl·lules → passa als fills'],['somàtica','Només en una part del cos → NO passa als fills']];
+  $('#flash').innerHTML=F.map(f=>`<button class="flip"><div class="in"><div class="f">${f[0]}</div><div class="b">${f[1]}</div></div></button>`).join('');
+  $$('#flash .flip').forEach((b,i)=>b.onclick=()=>b.classList.toggle('on'))};
+/* ---------- 10 compare ---------- */
+inits['dos-casos']=()=>{
+  const R=[['Quines cèl·lules s\'editen?','Cèl·lules mare de la sang (del cos)','Un embrió'],['Passa als fills?','No','Sí, i als néts'],['La persona ho va poder decidir?','Sí, el pacient diu que sí','No, encara no havien nascut'],['Hi havia permís?','Sí, aprovat per les autoritats','No, estava prohibit'],['Reacció del món','S\'aplaudeix','Es condemna: 3 anys de presó']];
+  $('#cmp2').innerHTML='<tr><th></th><th>Casgevy</th><th>Bessones</th></tr>'+R.map((r,i)=>`<tr><td><b>${esc(r[0])}</b></td><td><button class="rev" data-r="${i}" data-c="1">Mostra</button></td><td><button class="rev" data-r="${i}" data-c="2">Mostra</button></td></tr>`).join('');
+  $$('#cmp2 .rev').forEach(b=>b.onclick=()=>{const t=R[b.dataset.r][b.dataset.c];b.outerHTML=`<span class="say">${esc(t)}</span>`})};
+/* ---------- 11 podem/hauriem ---------- */
+inits['podem-hauriem']=()=>{
+  const Q=[['CRISPR pot tallar l\'ADN en un lloc concret.',0],['Hauríem de deixar triar el color dels ulls dels fills?',1],['De vegades CRISPR talla on no toca.',0],['És just que només les famílies riques s\'ho puguin pagar?',1],['Un canvi en un embrió arriba a totes les cèl·lules.',0],['Està bé decidir per algú que encara no ha nascut?',1]];
+  quiz('#phq',Q.map(q=>[q[0],['Podem? · Ciència','Hauríem? · Ètica'],q[1],q[1]?'Sí: és una pregunta de valors. No es respon amb un experiment.':'Sí: és un fet. Es pot comprovar amb experiments.','Pensa: es pot comprovar amb un experiment? Si sí, és ciència.']))};
+/* ---------- 12 scale ---------- */
+inits['balanca']=()=>{
+  const F=[['Podria evitar malalties greus abans de néixer.','salut'],['Les famílies amb una malaltia hereditària podrien tenir fills sans.','salut'],['Si funciona, la malaltia desapareix de tota la família per sempre.','salut'],['Els pares ja decideixen moltes coses pels seus fills.','llibertat']];
+  const C=[['L\'embrió no pot dir que sí: no hi ha consentiment.','llibertat'],['Si CRISPR s\'equivoca, l\'error passa als fills i als néts.','precaució'],['Seria molt car: només els rics s\'ho podrien pagar.','igualtat'],['Es podria fer servir per «millorar» persones, no per curar.','precaució']];
+  S.f.sc=S.f.sc||{};
+  $('#sc-f').innerHTML=F.map((a,i)=>`<button class="arg" data-k="f${i}"><span>${esc(a[0])}</span><span class="v">${a[1]}</span></button>`).join('');
+  $('#sc-c').innerHTML=C.map((a,i)=>`<button class="arg" data-k="c${i}"><span>${esc(a[0])}</span><span class="v">${a[1]}</span></button>`).join('');
+  $('#scsvg').innerHTML=`<path d="M300 110 L270 290 H330 Z" fill="#2E4A9E"/><rect x="220" y="288" width="160" height="16" rx="8" fill="#2E4A9E"/><g id="beam"><rect x="70" y="102" width="460" height="16" rx="8" fill="#4a3f3f" class="bm"/><circle cx="300" cy="110" r="14" fill="#f0a020"/><line x1="100" y1="110" x2="100" y2="180" stroke="currentColor" stroke-width="3"/><line x1="500" y1="110" x2="500" y2="180" stroke="currentColor" stroke-width="3"/><path d="M40 180 h120 q-10 50 -60 50 q-50 0 -60 -50z" fill="#0e9a6b"/><path d="M440 180 h120 q-10 50 -60 50 q-50 0 -60 -50z" fill="#d43a76"/><text x="100" y="210" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" id="nf">0</text><text x="500" y="210" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" id="nc">0</text><text x="100" y="258" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">A favor</text><text x="500" y="258" text-anchor="middle" font-size="16" font-weight="600" fill="currentColor">En contra</text></g>`;
+  const upd=()=>{let f=0,c=0;$$('#balanca .arg').forEach(b=>{const on=!!S.f.sc[b.dataset.k];b.classList.toggle('on',on);if(on)b.dataset.k[0]==='f'?f++:c++});
+    $('#nf').textContent=f;$('#nc').textContent=c;$('#beam').style.transform=`rotate(${Math.max(-14,Math.min(14,(c-f)*4))}deg)`;
+    $('#scfb').textContent=f+c===0?'Clica els arguments que et convencen.':f>c?'La teva balança s\'inclina A FAVOR.':c>f?'La teva balança s\'inclina EN CONTRA.':'La teva balança està equilibrada: potser la teva postura és «sí, però amb condicions».'};
+  $$('#balanca .arg').forEach(b=>b.onclick=()=>{S.f.sc[b.dataset.k]=!S.f.sc[b.dataset.k];save();upd()});upd();
+  const L=['Una malaltia que fa morir els nadons','La β-talassèmia (transfusions tota la vida)','Tenir més risc de càncer','Ser més alt o alta','Triar el color dels ulls','Ser més intel·ligent'];
+  S.f.lim=S.f.lim||{};
+  $('#lim').innerHTML=L.map((l,i)=>`<div class="cas"><span>${esc(l)}</span><div class="row" data-i="${i}">${['Sí','No','Dubto'].map(o=>`<button class="ch" data-o="${o}">${o}</button>`).join('')}</div></div>`).join('');
+  const sl=()=>$$('#lim .row').forEach(r=>r.querySelectorAll('.ch').forEach(b=>b.classList.toggle('on',S.f.lim[r.dataset.i]===b.dataset.o)));sl();
+  $$('#lim .row').forEach(r=>r.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{S.f.lim[r.dataset.i]=b.dataset.o;save();sl()}));
+  $('#lim-fill').onclick=()=>{const si=L.filter((l,i)=>S.f.lim[i]==='Sí').map(l=>l.toLowerCase()),no=L.filter((l,i)=>S.f.lim[i]==='No').map(l=>l.toLowerCase());
+    if(!si.length&&!no.length){toast('Primer respon Sí o No als casos de dalt');return}
+    const j=a=>a.length>1?a.slice(0,-1).join(', ')+' i '+a.at(-1):a[0]||'';
+    if(si.length){$('#post_si').value='es tracta de curar: '+j(si)+'.';$('#post_si').dispatchEvent(new Event('input'))}
+    if(no.length){$('#post_no').value='és per «millorar» o no és una malaltia greu: '+j(no)+'.';$('#post_no').dispatchEvent(new Event('input'))}toast('Fet! Ho pots canviar.')}};
+/* ---------- 13 pas1 match ---------- */
+inits['pas1']=()=>{
+  const W=[['ADN','Molècula que guarda la informació dels éssers vius'],['Mutació','Un canvi en les lletres de l\'ADN'],['CRISPR','Eina que busca un lloc de l\'ADN, el talla i permet canviar-lo'],['Embrió','Les primeres fases d\'un ésser humà, abans de néixer'],['Gàmetes','Òvuls i espermatozoides'],['Consentiment','Dir «sí» havent entès els riscos']];
+  const ord=[3,0,5,1,4,2];let sel=null,ok=0;
+  $('#mw').innerHTML=W.map((w,i)=>`<button class="ch" data-i="${i}" style="font-weight:600">${w[0]}</button>`).join('');
+  $('#md').innerHTML=ord.map(i=>`<button class="ch" data-i="${i}">${esc(W[i][1])}</button>`).join('');
+  $$('#mw .ch').forEach(b=>b.onclick=()=>{if(b.classList.contains('good'))return;$$('#mw .ch').forEach(x=>x.classList.remove('on'));b.classList.add('on');sel=b.dataset.i});
+  $$('#md .ch').forEach(b=>b.onclick=()=>{if(sel==null||b.classList.contains('good')){if(sel==null)toast('Primer clica una paraula de l\'esquerra');return}
+    if(b.dataset.i===sel){b.classList.add('good');const w=$(`#mw .ch[data-i="${sel}"]`);w.classList.remove('on');w.classList.add('good');sel=null;ok++;$('#mfb').className='fb ok';$('#mfb').textContent=ok===6?'Totes! Ja entens les paraules del Pas 1.':'Correcte!'}
+    else{b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),500);$('#mfb').className='fb ko';$('#mfb').textContent='Aquesta no. Torna-ho a provar.'}});
+  const mk=()=>{const a=S.f.p1a,b=S.f.p1b;const fb=$('#p1fb');
+    if(a==='el científic'){fb.className='fb ko';fb.textContent='Pensa-ho: qui viurà amb el canvi a totes les cèl·lules? El científic, no.';return}
+    if(b==='sí, ho ha firmat'){fb.className='fb ko';fb.textContent='Un embrió encara no ha nascut: pot firmar?';return}
+    if(a&&b){fb.className='fb ok';fb.textContent='Molt bé! Mira la frase de sota.';const t=$('#p1');if(!t.value.trim()){t.value=`Quan s'edita un embrió, el risc l'assumeix ${a}. No ha pogut dir que sí, ${b}.`;t.dispatchEvent(new Event('input'))}}};
+  $$('#pas1 [data-k=p1a],#pas1 [data-k=p1b]').forEach(e=>e.addEventListener('pick',mk))};
+/* ---------- 14 rumor ---------- */
+inits['que-es-font']=()=>{
+  const R=[['La directora, en un correu de l\'escola',2],['Un amic, que ho ha sentit d\'un altre amic',1],['Un compte anònim a les xarxes',0]];
+  const L=['vermell','groc','verd'];
+  $('#rumor').innerHTML=R.map((r,i)=>`<div class="cas"><span>${esc(r[0])}</span><button class="rev" data-i="${i}">Me'l crec?</button></div>`).join('');
+  $$('#rumor .rev').forEach(b=>b.onclick=()=>{const r=R[b.dataset.i];b.outerHTML=`<span class="light ${L[r[1]]}"><i></i><i></i><i></i></span>`;
+    $('#rfb').className='fb';$('#rfb').textContent=['Compte: no saps qui és ni com ho sap. No te\'l creguis.','Dubtós: ho ha sentit d\'algú altre. Millor comprovar-ho.','Me\'n fio: és qui ho sap de veritat i ho diu per un canal oficial.'][r[1]]})};
+/* ---------- 15 semafor ---------- */
+const QS=[['Se sap qui ho diu (i és expert)?',['Sí','No']],['Hi ha una institució al darrere?',['Sí','No']],['Quina intenció té?',['Informar','Vendre','Espantar o impressionar']],['Ho puc verificar en un altre lloc?',['Sí','No']]];
+const light=a=>{if(a.some(x=>x==null))return '';if(a[3]==='No'&&a[2]!=='Informar')return 'vermell';if(a[0]==='Sí'&&a[1]==='Sí'&&a[2]==='Informar'&&a[3]==='Sí')return 'verd';return a.filter((x,i)=>x===(i===2?'Informar':'Sí')).length<=1?'vermell':'groc'};
+inits['semafor']=()=>{
+  const SR=[{w:'Agència Europea del Medicament (EMA) · 2023',q:'Primera teràpia d\'edició genètica per tractar la β-talassèmia i l\'anèmia falciforme greu.',d:'Explica els assajos amb pacients i enllaça els informes.',e:['Sí','Sí','Informar','Sí'],x:'Verd: és l\'organisme oficial que aprova els medicaments a Europa. Diu d\'on treu les dades.'},
+   {w:'Missatge reenviat moltes vegades · sense nom ni data',q:'ATENCIÓ!! Ja es poden encarregar NADONS DE DISSENY amb CRISPR. Tria els ulls del teu fill! No t\'ho explicaran a la tele. COMPARTEIX-HO!',d:'',e:['No','No','Espantar o impressionar','No'],x:'Vermell: no se sap qui ho diu, vol espantar i no ho pots comprovar. Ara mateix, editar embrions està prohibit gairebé a tot el món.'},
+   {w:'Web d\'una clínica privada',q:'Teràpia CRISPR garantida: rejoveneix 10 anys en un mes. Reserva la teva cita amb un 20% de descompte!',d:'',e:['Sí','No','Vendre','No'],x:'Vermell: vol vendre. «Garantit» i «miracles» són senyals d\'alerta. No enllaça cap estudi.'},
+   {w:'Ràdio pública dels EUA (NPR) · 30/12/2019',q:'Condemnat a 3 anys de presó l\'investigador que va crear nadons editats genèticament.',d:'Explica que ho diu el tribunal, i altres diaris diuen el mateix.',e:['Sí','Sí','Informar','Sí'],x:'Verd: és un mitjà conegut, diu d\'on treu la informació i ho pots comprovar en altres diaris.'},
+   {w:'Vídeo de 30 segons d\'un influencer · 2 milions de «m\'agrada»',q:'Amb CRISPR viurem 200 anys. Els metges no volen que ho sàpigues!',d:'',e:['No','No','Espantar o impressionar','No'],x:'Vermell: molts «m\'agrada» no vol dir que sigui veritat. No és expert ni dona proves.'},
+   {w:'Viquipèdia · article sobre CRISPR',q:'CRISPR és una tècnica d\'enginyeria genètica que permet modificar el genoma.',d:'L\'escriu molta gent voluntària. Al final té una llista de referències.',e:['No','No','Informar','Sí'],x:'Groc: vol informar i té referències, però no sabem qui l\'ha escrit. Bon començament: després ves a la font original.'}];
+  S.f.sem=S.f.sem||{};
+  $('#srcs').innerHTML=SR.map((s,i)=>`<div class="src" data-i="${i}"><div class="row" style="justify-content:space-between"><span class="what">${esc(s.w)}</span><span class="light" id="lt${i}"><i></i><i></i><i></i></span></div><q>${esc(s.q)}</q>${s.d?`<div class="what">${esc(s.d)}</div>`:''}`+QS.map((q,j)=>`<div class="qrow"><span style="font-size:16px">${q[0]}</span><div class="row" data-j="${j}">${q[1].map(o=>`<button class="ch" data-o="${o}">${o}</button>`).join('')}</div></div>`).join('')+`<p class="fb" id="sx${i}"></p></div>`).join('');
+  const upd=i=>{const a=S.f.sem[i]||[];const el=$(`.src[data-i="${i}"]`);el.querySelectorAll('.row[data-j]').forEach(r=>r.querySelectorAll('.ch').forEach(b=>b.classList.toggle('on',a[r.dataset.j]===b.dataset.o)));
+    const L=light([0,1,2,3].map(j=>a[j]));$('#lt'+i).className='light '+L;const fb=$('#sx'+i);
+    if(L){const ex=light(SR[i].e);fb.className='fb '+(L===ex?'ok':'ko');fb.textContent=(L===ex?'Ho has encertat! ':'Un expert diria '+ex+'. ')+SR[i].x}else{fb.textContent=''}};
+  $$('#srcs .src').forEach(el=>{const i=el.dataset.i;el.querySelectorAll('.row[data-j]').forEach(r=>r.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const a=S.f.sem[i]=S.f.sem[i]||[];a[r.dataset.j]=b.dataset.o;save();upd(i)}));upd(i)})};
+/* ---------- 16 graella ---------- */
+inits['fonts-reals']=()=>{
+  const chipsF=['EMA (Agència Europea del Medicament), 2023','NPR, ràdio pública dels EUA, 2019','MIT Technology Review, 2019','Wikipedia, article «CRISPR gene editing»','La meva notícia de la sessió 1'];
+  $('#graella').innerHTML=['A','B'].map(F=>`<div class="card"><h3 style="margin-top:0">Font ${F}</h3><label class="l" for="g${F}nom">Nom de la font</label><input type="text" id="g${F}nom" data-k="g${F}nom"><div class="chips" data-for="g${F}nom">${chipsF.map(c=>`<button class="chip">${esc(c)}</button>`).join('')}</div>`+QS.map((q,j)=>`<div class="lbl">${q[0]}</div><div class="row" data-k="g${F}q${j}">${q[1].map(o=>`<button class="ch" data-v="${o}">${o}</button>`).join('')}</div>`).join('')+`<div class="lbl">Me'n fio?</div><div class="row" style="justify-content:space-between"><span class="light" id="gl${F}"><i></i><i></i><i></i></span><div class="row" data-k="g${F}fio"><button class="ch" data-v="Sí">Sí</button><button class="ch" data-v="No">No</button><button class="ch" data-v="Dubto">Dubto</button></div></div></div>`).join('');
+  bindFields($('#graella'));
+  const up=()=>['A','B'].forEach(F=>{$('#gl'+F).className='light '+light([0,1,2,3].map(j=>S.f[`g${F}q${j}`]))});
+  $$('#graella [data-k]').forEach(e=>e.addEventListener('pick',up));up()};
+/* ---------- 17 arguments ---------- */
+inits['arguments']=()=>{
+  const CH={fav:{crec:['Crec que s\'haurien de poder editar embrions','Crec que sí, però només per curar malalties greus'],perque:['podria evitar una malaltia greu abans de néixer','les famílies amb una malaltia hereditària podrien tenir fills sans','el canvi passaria als fills i la malaltia desapareixeria de la família'],mostra:['el cas de Casgevy: el 2023 Europa va aprovar un tractament amb CRISPR que funciona','a l\'assaig de Casgevy, 28 de 29 pacients amb anèmia falciforme no van tenir crisis de dolor durant un any','el valor de la salut']},
+    con:{crec:['Crec que no s\'haurien d\'editar embrions','Crec que encara no és el moment d\'editar embrions'],perque:['l\'embrió no pot donar el seu consentiment','si CRISPR s\'equivoca, l\'error passa als fills i als néts','només les famílies riques s\'ho podrien pagar','es podria fer servir per «millorar» persones i no per curar'],mostra:['el cas de les bessones del 2018: el científic va anar 3 anys a la presó','l\'efecte fora de diana: CRISPR de vegades talla on no toca','el valor de la precaució','el valor de la igualtat']}};
+  const FT=['EMA (Agència Europea del Medicament), 2023','NPR, ràdio pública dels EUA, 2019','MIT Technology Review, 2019','Fitxa de classe, sessió 4','La meva notícia de la sessió 1'];
+  const A=[['f1','fav','A favor · 1'],['f2','fav','A favor · 2'],['c1','con','En contra · 1'],['c2','con','En contra · 2']];
+  const fld=(id,lab,ch)=>`<label class="l" for="${id}">${lab}</label><textarea id="${id}" data-k="${id}" style="min-height:56px"></textarea><div class="chips" data-for="${id}">${ch.map(c=>`<button class="chip">${esc(c)}</button>`).join('')}</div>`;
+  $('#args').innerHTML=A.map(a=>`<div class="argcard ${a[1]}"><header><h3 style="margin:0">${a[2]}</h3><button class="star" data-s="${a[0]}">★ Em convenç més</button></header>`+fld(a[0]+'_crec','1 · Postura: Crec que…',CH[a[1]].crec)+fld(a[0]+'_perque','2 · Raó: perquè…',CH[a[1]].perque)+fld(a[0]+'_mostra','3 · Prova o valor: com mostra…',CH[a[1]].mostra)+fld(a[0]+'_font','Font',FT)+`<div class="lbl">Així queda el teu argument:</div><div class="sent" id="${a[0]}_s"></div></div>`).join('');
+  bindFields($('#args'));
+  const cl=s=>(s||'').trim().replace(/^(crec que|perquè|com mostra)\s*/i,'').replace(/[.\s]+$/,'');
+  const up=()=>A.forEach(a=>{const k=a[0],f=S.f;const c=cl(f[k+'_crec']),p=cl(f[k+'_perque']),m=cl(f[k+'_mostra']),fo=(f[k+'_font']||'').trim();
+    $('#'+k+'_s').innerHTML=`<span class="a">Crec que ${esc(c)||'…'}</span>, <span class="b">perquè ${esc(p)||'…'}</span>, <span class="c">com mostra ${esc(m)||'…'}</span>.`+(fo?` <span style="color:var(--mute)">(Font: ${esc(fo)})</span>`:'')});
+  $$('#args textarea').forEach(t=>t.addEventListener('input',up));up();
+  const st=()=>$$('#args .star').forEach(b=>b.classList.toggle('on',S.f.star===b.dataset.s));st();
+  $$('#args .star').forEach(b=>b.onclick=()=>{S.f.star=b.dataset.s;save();st()})};
+/* ---------- 18 respond ---------- */
+inits['respondre']=()=>{
+  $('#dlg').innerHTML='<div class="bub them"><b>La Júlia diu:</b> «Editar embrions és bo, perquè així ningú tindrà malalties.»</div>';
+  const M=[['Moviment 1 · Resumeixo',[['Si t\'he entès bé, tu dius que editar embrions evitaria les malalties.',1],['Això que dius és mentida.',0]],'Bé! Primer demostres que l\'has escoltat.','Compte: primer has de repetir el que diu, sense jutjar.'],
+    ['Moviment 2 · Responc a la raó, no a la persona',[['Tu no en saps res de ciència.',0],['Hi estic d\'acord en què vols curar, però la teva raó falla quan CRISPR s\'equivoca: l\'error passaria als fills.',1]],'Molt bé! Respons a la raó, amb una prova.','Això és atacar la persona. Respon a la seva raó.'],
+    ['Moviment 3 · Matiso o mantinc',[['Mantinc la meva postura perquè l\'embrió no pot dir que sí. Però m\'has convençut en una cosa: per a malalties molt greus, potser sí.',1],['Doncs jo tinc raó i ja està.',0]],'Excel·lent! Matisar és de nivell alt.','Sense raó, això no és un argument.']];
+  let k=0;const show=()=>{if(k>=M.length){$('#dlgq').innerHTML='<p class="fb ok">Conversa completa! Has fet els 3 moviments.</p>';return}const m=M[k];
+    $('#dlgq').innerHTML=`<div class="lbl">${m[0]}: què dius?</div><div class="line5">${m[1].map((o,i)=>`<button class="ch" data-i="${i}">${esc(o[0])}</button>`).join('')}</div><p class="fb" id="dfb"></p>`;
+    $$('#dlgq .ch').forEach(b=>b.onclick=()=>{const o=m[1][b.dataset.i];if(o[1]){$('#dlg').insertAdjacentHTML('beforeend',`<div class="bub me">${esc(o[0])}</div>`);toast(m[2]);k++;show()}else{b.classList.add('bad');$('#dfb').className='fb ko';$('#dfb').textContent=m[3]}})};show();
+  const BL=['Pots repetir-ho, si us plau?','Deixa\'m pensar un moment.','Això és una pregunta de ciència: què es pot fer.','Això és una pregunta d\'ètica: què s\'hauria de fer.'];
+  $('#block').innerHTML=BL.map(b=>`<div class="cas"><span>«${esc(b)}»</span></div>`).join('');
+  const AS=['Dir els arguments en veu alta, a casa.','Practicar amb algú que em porti la contrària.','Fer targetes amb paraules clau o dibuixos.','Si em costa parlar davant de tothom, ho comento abans amb el professorat.'];
+  S.f.as=S.f.as||{};$('#assaig').innerHTML=AS.map((a,i)=>`<button class="chk ${S.f.as[i]?'on':''}" data-i="${i}"><i></i>${esc(a)}</button>`).join('');
+  $$('#assaig .chk').forEach(b=>b.onclick=()=>{S.f.as[b.dataset.i]=!S.f.as[b.dataset.i];b.classList.toggle('on');save()})};
+/* ---------- 19 ready ---------- */
+const RD=[['Sé explicar què fa CRISPR.','crispr'],['Sé la diferència entre edició somàtica i germinal.','somatica-germinal'],['Tinc 2 arguments a favor i 2 en contra.','arguments'],['Cada argument té postura, raó i prova o valor.','arguments'],['Sé de quina font surt cada dada i qui la signa.','fonts-reals'],['He preparat com respondre a un argument contrari.','respondre'],['He pensat quan diria «sí» i quan diria «no».','balanca']];
+function renderReady(){S.f.rd=S.f.rd||{};$('#ready').innerHTML=RD.map((r,i)=>`<div class="cas"><button class="chk ${S.f.rd[i]?'on':''}" data-i="${i}" style="border:0;padding:4px"><i></i>${esc(r[0])}</button><button class="rev" data-go="${r[1]}">Torna-hi</button></div>`).join('');
+  $$('#ready .chk').forEach(b=>b.onclick=()=>{S.f.rd[b.dataset.i]=!S.f.rd[b.dataset.i];b.classList.toggle('on');save()});
+  $$('#ready [data-go]').forEach(b=>b.onclick=()=>go(ids.indexOf(b.dataset.go)))}
+/* ---------- 20 summary ---------- */
+let SUM=[];
+function renderSum(){const f=S.f,v=x=>(x&&String(x).trim())?String(x).trim():null;
+  const cl=s=>(s||'').trim().replace(/^(crec que|perquè|com mostra)\s*/i,'').replace(/[.\s]+$/,'');
+  const arg=k=>{const c=cl(f[k+'_crec']),p=cl(f[k+'_perque']),m=cl(f[k+'_mostra']);return (c||p||m)?`Crec que ${c||'…'}, perquè ${p||'…'}, com mostra ${m||'…'}.${f.star===k?' ★':''}\n   Font: ${v(f[k+'_font'])||'…'}`:null};
+  const g=F=>{const n=v(f[`g${F}nom`]);if(!n)return null;return `${n}\n   Qui ho diu: ${f[`g${F}q0`]||'…'} · Institució: ${f[`g${F}q1`]||'…'} · Intenció: ${f[`g${F}q2`]||'…'} · Es pot verificar: ${f[`g${F}q3`]||'…'} · Me'n fio: ${f[`g${F}fio`]||'…'}`};
+  SUM=[['Pas 1 · Entenc el problema',[['Qui assumeix el risc? Ha pogut dir que sí?',v(f.p1)]]],
+   ['Pas 2 · Trio fonts fiables',[['Font A',g('A')],['Font B',g('B')]]],
+   ['Pas 3 · Els meus arguments',[['A favor · 1',arg('f1')],['A favor · 2',arg('f2')],['En contra · 1',arg('c1')],['En contra · 2',arg('c2')]]],
+   ['Pas 4 · Em preparo per respondre',[['Crec que sí quan…',v(f.post_si)],['Crec que no quan…',v(f.post_no)],['perquè…',v(f.post_pq)],['Un argument que em poden dir',v(f.as_arg)],['Jo respondré',v(f.as_resp)],['Cas nou: «millorar», no curar',v(f.cas_nou)]]],
+   ['El meu objectiu per al debat',[['Vull millorar la cosa número',v(f.obj)],['Per aconseguir-ho, faré',v(f.obj_fare)]]]];
+  $('#sum').innerHTML=SUM.map((s,i)=>`<div class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(s[0])}</h3><button class="btn ghost" data-c="${i}" style="min-height:44px">Copia</button></div><div class="out">${s[1].map(r=>`<b>${esc(r[0])}</b>\n${r[1]?esc(r[1]):'<em>(encara buit)</em>'}`).join('\n\n')}</div></div>`).join('');
+  $$('#sum [data-c]').forEach(b=>b.onclick=()=>copy(txt(SUM[b.dataset.c])))}
+const txt=s=>s[0]+'\n'+s[1].map(r=>r[0]+'\n'+(r[1]||'')).join('\n\n');
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiat! Ara enganxa-ho al document (Ctrl+V).')}catch(e){const b=$('#cpbuf');b.value=t;b.select();try{document.execCommand('copy');toast('Copiat! Ara enganxa-ho al document (Ctrl+V).')}catch(_){toast('No s\'ha pogut copiar: selecciona el text i copia\'l')}}}
+$('#copyall').onclick=()=>copy(SUM.map(txt).join('\n\n———\n\n'));
+/* ---------- boot ---------- */
+const h=ids.indexOf(location.hash.slice(1));go(h>=0?h:0,false);
+}
+</script>
+</body>
+</html>

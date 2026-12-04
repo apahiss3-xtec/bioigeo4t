@@ -7,6 +7,7 @@ import T from '../translate/T.jsx'
 import BiomeImage from '../components/BiomeImage.jsx'
 import NotFoundPage from './NotFoundPage.jsx'
 import { tAuto } from '../autoavaluacio.js'
+import { asset } from '../utils.js'
 
 export default function SAIndexPage() {
   const { saId } = useParams()
@@ -171,6 +172,39 @@ export default function SAIndexPage() {
             </motion.div>
           ))}
         </div>
+
+        {/* Recursos per preparar l'avaluació (just a sobre de l'autoavaluació) */}
+        {sa.preAuto?.map((r) => (
+          <div key={r.href} className="pb-4">
+            <a
+              href={asset(r.href)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="card group flex items-center gap-5 p-6 hover:border-[var(--biome-accent)] transition-colors"
+            >
+              <span
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl"
+                style={{ background: 'var(--biome)' }}
+              >
+                {r.icon}
+              </span>
+              <div className="min-w-0">
+                <p className="font-display font-semibold text-xl group-hover:text-[var(--biome-accent)] transition-colors">
+                  <T>{r.title}</T>
+                </p>
+                <p className="text-sm text-[var(--muted)]">
+                  <T>{r.desc}</T>
+                </p>
+              </div>
+              <span
+                className="ms-auto font-display font-semibold uppercase tracking-wider text-sm shrink-0"
+                style={{ color: 'var(--biome-accent)' }}
+              >
+                ↗
+              </span>
+            </a>
+          </div>
+        ))}
 
         {/* Apartat final: autoavaluació de la SA */}
         <div className="pb-12">

@@ -14,5 +14,14 @@ export const sa3 = {
     { id: "OA3", text: "Quan el codi canvia", desc: "Predir com una mutació (canvi de lletres) pot alterar una proteïna i el fenotip, i relacionar les mutacions amb l'origen de la variabilitat" },
     { id: "OA4", text: "Reescriure el codi?", desc: "Valorar críticament l'edició genètica (CRISPR) amb fonaments científics i ètics, contrastant la fiabilitat de les fonts i decidint amb criteri propi" }
   ],
-  competencies: ["CE1", "CE2", "CE3", "CE4"]
+  competencies: ["CE1", "CE2", "CE3", "CE4"],
+  // Recursos que surten a la portada de la SA, just a sobre de l'autoavaluació.
+  preAuto: [
+    {
+      href: "/apps/sa3-crispr-pas-a-pas/index.html",
+      icon: "🧬",
+      title: "CRISPR pas a pas · presentació interactiva",
+      desc: "De l'ADN a CRISPR i el seu dilema ètic, explicat a poc a poc i amb activitats. T'ajuda a omplir el full del debat, a triar fonts i a preparar l'exercici."
+    }
+  ]
 }
